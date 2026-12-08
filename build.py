@@ -58,6 +58,20 @@ def nav(active):
     return "".join(out)
 
 
+def json_ld(key, title_ar, desc_ar, page_url):
+    import json as _j
+    site = {"@type": "WebSite", "name": SITE["name_ar"], "alternateName": SITE["name_en"],
+            "url": "https://dahab-dollar.vercel.app/", "inLanguage": ["ar", "en"]}
+    page = {"@type": "WebPage", "name": "%s · %s" % (title_ar, SITE["name_ar"]), "url": page_url,
+            "description": desc_ar, "inLanguage": "ar", "isPartOf": site}
+    blocks = [site, page] if key == "index" else [page]
+    out = []
+    for blk in blocks:
+        blk = dict(blk); blk["@context"] = "https://schema.org"
+        out.append('<script type="application/ld+json">%s</script>' % _j.dumps(blk, ensure_ascii=False))
+    return "".join(out)
+
+
 def shell(key, title_ar, title_en, desc_ar, desc_en, body, page_url=""):
     return """<!doctype html>
 <html lang="ar" dir="rtl">
@@ -70,7 +84,18 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body, page_url=""):
 <meta property="og:description" content="{da}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{cu}">
+<meta property="og:site_name" content="{na}">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:image" content="https://dahab-dollar.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{ta} · {na}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{ta} · {na}">
+<meta name="twitter:description" content="{da}">
+<meta name="twitter:image" content="https://dahab-dollar.vercel.app/og.png">
 <link rel="canonical" href="{cu}">
+{ld}
 <meta name="theme-color" content="#F6F2E9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -79,6 +104,7 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body, page_url=""):
 </head>
 <body>
 <div class="shell">
+<a class="skip" href="#main" data-ar="روح للمحتوى" data-en="skip to content">روح للمحتوى</a>
 <div class="topbar">
   <div class="brand"><span class="mark"></span><span data-ar="{na}" data-en="{ne}">{na}</span><small data-ar="{ga}" data-en="{ge}">{ga}</small></div>
   <nav class="nav">{nav}</nav>
@@ -86,16 +112,17 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body, page_url=""):
   <button id="theme-btn" class="theme" type="button" aria-pressed="false" data-ar="ليلي" data-en="Dark">ليلي</button>
 </div>
 {body}
-<div class="footer">
+<footer class="footer">
   <div data-ar-html="{fa_ar}" data-en-html="{fa_en}">{fa_ar_plain}</div>
   <div data-ar-html="{fb_ar}" data-en-html="{fb_en}">{fb_ar}</div>
-</div>
+</footer>
 </div>
 <script>window.SABIKA_SNAPSHOT = {snap};</script>
 <script src="/assets/app.js"></script>
 </body>
 </html>""".format(
         ta=e(title_ar), na=e(SITE["name_ar"]), ne=e(SITE["name_en"]), da=e(desc_ar),
+        ld=json_ld(key, title_ar, desc_ar, page_url),
         ga=e(SITE["tag_ar"]), ge=e(SITE["tag_en"]), css=CSS, nav=nav(key), body=body, cu=page_url,
         snap=json.dumps(SNAP, ensure_ascii=False),
         fa_ar=e('أسعار الدهب والدولار من <a href="https://getdaleelak.com" rel="noopener">دليلَك · getdaleelak.com</a>. الأرقام استرشادية وليست نصيحة مالية.'),
@@ -206,7 +233,7 @@ def table(headers, body_id):
         if len(h) > 3 and h[3]:
             c = (c + " opt").strip()
         return c
-    th = "".join('<th class="%s" data-ar="%s" data-en="%s">%s</th>'
+    th = "".join('<th scope="col" class="%s" data-ar="%s" data-en="%s">%s</th>'
                  % (cls(h), e(h[0]), e(h[1]), e(h[0])) for h in headers)
     return '<div class="tablewrap"><table class="data"><thead><tr>%s</tr></thead><tbody id="%s"></tbody></table></div>' % (th, body_id)
 
@@ -334,7 +361,7 @@ body += card("حاسبة الدهب", "Gold calculator", "الجرامات وا�
              '<div class="calc">'
              '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-grams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
-             '<div><label data-ar="العملة" data-en="currency">العملة</label><input value="جنيه مصري" disabled></div>'
+             '<div><label data-ar="العملة" data-en="currency">العملة</label><input id="c-cur" value="جنيه مصري" disabled></div>'
              '</div><div class="note plain" id="c-sentence" data-live="c-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div><div class="out">'
              '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost" dir="ltr">—</b></div>'
              '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell" dir="ltr">—</b></div>'
@@ -361,8 +388,8 @@ body += card("المصنعية: إيه الطبيعي في مصر", "Making char
              '<span data-ar-html="شعبة الذهب في اتحاد الغرف التجارية بتقول إن <b>مفيش نسبة ثابتة</b> للمصنعية، وإن كل قطعة ليها تكلفة. اللي اتنشر عن اللي التجار بياخدوه: <b>٤٪ إلى ٦٪</b> من سعر الجرام، وبعضهم <b>٧٪</b>، وحد أقصى اتكلموا عنه <b>١٠٪</b> (إيجي إن، ٢٠ مايو ٢٠٢٥). ومصدر تاني بيقول إن المصنعية في العادة <b>حوالي ١٠٪</b> من قيمة القطعة، وإن ضريبة القيمة المضافة ١٤٪ بتتحسب على المصنعية بس (الدستور، ٢٦ مايو ٢٠٢٥).">'
              'مفيش نسبة ثابتة للمصنعية، والأرقام المنشورة بين ٤٪ و١٠٪.</span></div>'
              '<table class="data" style="margin-top:10px"><thead><tr>'
-             '<th data-ar="المصنعية قد إيه من تمن المعدن؟" data-en="how much of the metal price?">المصنعية قد إيه من تمن المعدن؟</th>'
-             '<th data-ar="ده معناه إيه؟" data-en="what it means">ده معناه إيه؟</th></tr></thead><tbody>'
+             '<th scope="col" data-ar="المصنعية قد إيه من تمن المعدن؟" data-en="how much of the metal price?">المصنعية قد إيه من تمن المعدن؟</th>'
+             '<th scope="col" data-ar="ده معناه إيه؟" data-en="what it means">ده معناه إيه؟</th></tr></thead><tbody>'
              '<tr><td>أقل من ٤٪</td><td data-ar="منخفضة" data-en="low">منخفضة</td></tr>'
              '<tr><td>٤٪ – ٧٪</td><td data-ar="معتادة" data-en="typical">معتادة</td></tr>'
              '<tr><td>٧٪ – ١٠٪</td><td data-ar="أعلى من المعتاد" data-en="above typical">أعلى من المعتاد</td></tr>'
@@ -578,6 +605,22 @@ TITLES = {
     "calculator": ("الحاسبة", "احسب ربح أو خسارة الدهب بين شهرين، والمصنعية اللي دفعتها."),
 }
 
+def a11y(h):
+    """Small accessibility pass applied to every built page."""
+    # card titles are real h2s, not divs wearing an aria role
+    h = _re.sub(r'<div class="card-t"([^>]*)>([^<]*)</div>',
+                lambda m: '<h2 class="card-t"%s>%s</h2>' % (m.group(1).replace(' role="heading" aria-level="2"', ''), m.group(2)), h)
+    # a visible label must be tied to its field
+    h = _re.sub(r'<label([^>]*)>([^<]*)</label><input id="([^"]+)"',
+                lambda m: '<label%s for="%s">%s</label><input id="%s"' % (m.group(1), m.group(3), m.group(2), m.group(3)), h)
+    # column headers need a scope
+    h = _re.sub(r'<th(?! scope)', '<th scope="col"', h)
+    # the skip link needs somewhere to land
+    if '<main id="main"' not in h:
+        h = h.replace('<main ', '<main id="main" ', 1)
+    return h
+
+
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
 for key, body in PAGES_HTML.items():
     t = TITLES[key]
@@ -589,6 +632,7 @@ for key, body in PAGES_HTML.items():
         page = page.replace("<script>window.SABIKA_SNAPSHOT",
                             "<script>window.SABIKA_HISTORY = %s;</script>\n<script>window.SABIKA_SNAPSHOT"
                             % json.dumps(HIST, ensure_ascii=False))
+    page = a11y(page)
     path = os.path.join(OUT, "index.html") if key == "index" else os.path.join(OUT, key + ".html")
     open(path, "w").write(page)
 for f in ("app.js", "site.css"):
@@ -615,7 +659,7 @@ nf_body += ('<main class="grid"><section class="card s12"><div class="card-t" da
             '<a href="/performance" style="color:var(--gold)" data-ar="الأداء" data-en="Performance">الأداء</a> · '
             '<a href="/karats" style="color:var(--gold)" data-ar="العيارات" data-en="Karats">العيارات</a> · '
             '<a href="/banks" style="color:var(--gold)" data-ar="البنوك" data-en="Banks">البنوك</a></div></section></main>')
-open(os.path.join(OUT, "404.html"), "w").write(shell("index", "الصفحة مش موجودة", "Page not found", "404", "404", nf_body))
+open(os.path.join(OUT, "404.html"), "w").write(a11y(shell("index", "الصفحة مش موجودة", "Page not found", "404", "404", nf_body)))
 FAV = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0A0B0D"/><path d="M18 42h28M22 34h20M26 26h12" stroke="#E9B75C" stroke-width="5" stroke-linecap="round"/></svg>'
 open(os.path.join(OUT, "favicon.svg"), "w").write(FAV)
 print("built pages:", len(PAGES_HTML), "| bytes:", {k: len(v) for k, v in PAGES_HTML.items()})

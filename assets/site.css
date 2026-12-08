@@ -284,3 +284,8 @@ html:not([data-theme="dark"]) :focus-visible{outline-color:#8A5F0B}
   .lang button{min-height:36px;min-width:40px}
   #theme-btn.theme{min-height:36px}
 }
+
+/* --- a11y pass: skip link + real headings --- */
+h2.card-t{margin:0;font-weight:600;line-height:normal}
+.skip{position:absolute;top:-60px;inset-inline-start:10px;z-index:99;background:var(--gold);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none}
+.skip:focus{top:10px;outline:2px solid var(--ink);outline-offset:2px}
