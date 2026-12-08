@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -119,6 +119,62 @@ input[type=date]{color-scheme:dark}
 .freshtag.is-saved::before{background:#E9B75C}
 .freshtag.is-stale{color:#f3c4b4;border-color:rgba(214,120,90,.38);background:rgba(214,120,90,.08)}
 .freshtag.is-stale::before{background:#d6785a}
+
+/* ---------- P3 design system: tokens, type scale, Arabic typography ---------- */
+:root{
+  --font-latin:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-ar:"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --fs-xs:10.5px; --fs-sm:11.5px; --fs-base:12.5px; --fs-md:14px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:30px; --fs-3xl:44px;
+  --lh-tight:1.15; --lh-body:1.6; --lh-ar:1.7;
+  --r-pill:999px; --hair:1px solid var(--line); --hair-2:1px solid var(--line-2);
+}
+[dir="rtl"]{font-family:var(--font-ar)}
+/* Arabic script must not be letter-spaced: it breaks the joins between letters */
+[dir="rtl"] .pill,[dir="rtl"] .tag,[dir="rtl"] .kpi-label,[dir="rtl"] .card-s,
+[dir="rtl"] .fact dt,[dir="rtl"] .ev .d,[dir="rtl"] .brand small,[dir="rtl"] table.data th,
+[dir="rtl"] .lang button,[dir="rtl"] .calc label,[dir="rtl"] .scrollhint,[dir="rtl"] .out span{
+  letter-spacing:0; text-transform:none;
+}
+/* legibility floor: no Arabic below 10.5px */
+.src,.note{font-size:var(--fs-sm);line-height:var(--lh-ar)}
+[dir="rtl"] .lede{line-height:var(--lh-ar)}
+table.data th{font-size:var(--fs-xs)}
+.tag{font-size:var(--fs-xs)}
+.kpi-label,.fact dt,.ev .d{font-size:var(--fs-xs)}
+.ev .src{font-size:var(--fs-xs)}
+.card-s,.chip,.kpi-foot,.legend span{font-size:var(--fs-sm)}
+.pill,.scrollhint{font-size:var(--fs-xs)}
+.footer{font-size:var(--fs-sm)}
+.scrollhint::after{content:"←"}
+[dir="ltr"] .scrollhint::after{content:"→"}
+
+/* ---------- P3b: RTL banner geometry + mobile density (usability pass) ---------- */
+[dir="rtl"] .banner .row{padding:0 236px 0 22px}
+[dir="rtl"] .banner .art{transform:scaleX(-1)}
+[dir="rtl"] .banner .ar{text-align:right}
+@media (max-width:640px){
+  .banner{height:auto;min-height:0;padding:12px 0}
+  .banner .row{padding:0 14px;gap:10px;flex-wrap:wrap;height:auto}
+  [dir="rtl"] .banner .row{padding:0 14px}
+  .banner .art{display:none}
+  .banner h1{font-size:22px;margin-top:4px}
+  .banner .ar{font-size:13px;margin-top:2px}
+  .banner .sub{font-size:10.5px;margin-top:2px}
+  .card{padding:12px 14px}
+  .calc{gap:6px}
+  .calc label{margin-bottom:2px}
+  .calc input,.calc select{padding:6px 10px;font-size:15px}
+  .out{gap:6px;padding:8px 10px}
+  .out b{font-size:17px;margin-top:2px}
+}
+
+/* mobile: nav on one scrollable row instead of wrapping into 3 rows */
+@media (max-width:640px){
+  .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;flex:none}
+  .topbar{gap:8px;margin-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -166,7 +222,7 @@ input[type=date]{color-scheme:dark}
 <h1 data-ar="الحاسبة" data-en="Calculator">الحاسبة</h1>
 <p class="ar" lang="ar" dir="rtl"><span data-ar="استثمار الدهب والدولار في مصر" data-en="Gold and the dollar, in Egypt">استثمار الدهب والدولار في مصر</span></p>
 <p class="sub" data-ar="اشتريت امتى وبعت امتى، والمصنعية اللي دفعتـها" data-en="the buy date, the sell date, and the making charge you paid">اشتريت امتى وبعت امتى، والمصنعية اللي دفعتـها</p>
-</div></div></header><main class="grid"><section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="الشراء والبيع" data-en="Buy and sell">الشراء والبيع</div><div class="card-s" data-ar="الأسعار بتتملى من تاريخنا، ويمكن تعدّلها" data-en="prices fill from our history and you can change them">الأسعار بتتملى من تاريخنا، ويمكن تعدّلها</div></div></div><div class="calc"><div><label data-ar="تاريخ الشراء" data-en="bought on">تاريخ الشراء</label><input id="sb-buy-date" type="date" min="2016-03-31" max="2026-12-07" value="2025-12-31"></div><div><label data-ar="سعر الشراء للجرام" data-en="paid per gram">سعر الشراء للجرام</label><input id="sb-buy-price" type="number" inputmode="decimal" min="0" step="1"></div><div><label data-ar="تاريخ البيع" data-en="sold on">تاريخ البيع</label><input id="sb-sell-date" type="date" min="2016-03-31" max="2026-12-07" value="2026-12-07"></div><div><label data-ar="سعر البيع للجرام" data-en="sold per gram">سعر البيع للجرام</label><input id="sb-sell-price" type="number" inputmode="decimal" min="0" step="1"></div><div><label data-ar="الوزن بالجرام" data-en="weight, grams">الوزن بالجرام</label><input id="sb-grams" type="number" inputmode="decimal" min="0" step="0.5" value="10"></div><div><label data-ar="العيار" data-en="karat">العيار</label><select id="sb-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div></div><div class="note" data-ar="سعر الشراء هو اللي دفعته فعلًا للجرام (شامل المصنعية)، وسعر البيع هو اللي هتقبضه. سعر المعدن بنحسبه من تاريخنا لنفس الشهر والعيار." data-en="The buy price is what you actually paid per gram, making charge included; the sell price is what you get. The metal price comes from our history for that month and karat.">سعر الشراء هو اللي دفعته فعلًا للجرام، شامل المصنعية.</div><div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section><section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="النتيجة" data-en="The result">النتيجة</div><div class="card-s" data-ar="ربح أو خسارة، والمصنعية مفصولة" data-en="profit or loss, with the making charge separated">ربح أو خسارة، والمصنعية مفصولة</div></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء" data-en="metal value when bought">قيمة المعدن وقت الشراء</span><b id="sb-metal-buy">—</b></div><div><span data-ar="اللي دفعته" data-en="what you paid">اللي دفعته</span><b id="sb-paid">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية" data-en="making charge">المصنعية</span><b id="sb-mc">—</b></div><div><span data-ar="نسبتها من المعدن" data-en="share of metal">نسبتها من المعدن</span><b id="sb-mcpct">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت البيع" data-en="metal value when sold">قيمة المعدن وقت البيع</span><b id="sb-metal-sell">—</b></div><div><span data-ar="اللي قبضته" data-en="what you got">اللي قبضته</span><b id="sb-got">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة" data-en="profit or loss">الربح أو الخسارة</span><b id="sb-profit">—</b></div><div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct">—</b></div></div><div class="out" style="grid-template-columns:1fr"><div><span data-ar="الحكم على المصنعية" data-en="making-charge reading">الحكم على المصنعية</span><b id="sb-verdict" class="verdict">—</b></div></div><div class="note" data-ar="الربح محسوب على السعرين اللي كتبتهم، فالمصنعية اللي دفعتها وقت الشراء داخلة في الحساب. الضريبة والدمغة مش مفصولة، والمقارنة بين الشهرين بالسعر اللي كتبته مش بسعر السوق." data-en="Profit is computed from the two prices you entered, so the making charge you paid is already inside it. VAT and hallmark fees are not separated, and the comparison uses your prices, not the market.">المصنعية اللي دفعتها وقت الشراء داخلة في الحساب.</div></section><section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="إزاي بنحسب" data-en="How we compute">إزاي بنحسب</div><div class="card-s" data-ar="الخطوات بالأرقام، بدون تقريب مخفي" data-en="the steps, with nothing hidden">الخطوات بالأرقام، بدون تقريب مخفي</div></div></div><div class="note" style="font-size:12px;line-height:1.8" data-ar-html="قيمة المعدن = سعر عيار ٢١ في نهاية الشهر × العيار ÷ ٢١ × الجرامات. المصنعية = (سعر الشراء − سعر المعدن للجرام) × الجرامات. الربح = (سعر البيع − سعر الشراء) × الجرامات. كل الأسعار بالجنيه المصري، والتاريخ شهرية، فالسعر بيمثل نهاية الشهر." data-en-html="Metal value = the 21K month-end price × karat ÷ 21 × grams. Making charge = (buy price − metal price per gram) × grams. Profit = (sell price − buy price) × grams. All figures in EGP, history is monthly, so each price stands for that month end.">قيمة المعدن = سعر عيار ٢١ × العيار ÷ ٢١ × الجرامات.</div><div class="src"><span data-ar="الأسعار من" data-en="Prices from">الأسعار من</span> <a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span><span data-ar="آخر تحديث" data-en="as of">آخر تحديث</span> <span data-live="asOf">—</span><span>·</span><span data-live="source">—</span><span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section></main>
+</div></div></header><main class="grid"><section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="الشراء والبيع" data-en="Buy and sell">الشراء والبيع</div><div class="card-s" data-ar="الأسعار بتتملى من تاريخنا، ويمكن تعدّلها" data-en="prices fill from our history and you can change them">الأسعار بتتملى من تاريخنا، ويمكن تعدّلها</div></div></div><div class="calc"><div><label data-ar="تاريخ الشراء" data-en="bought on">تاريخ الشراء</label><input id="sb-buy-date" type="date" min="2016-03-31" max="2026-12-07" value="2025-12-31"></div><div><label data-ar="سعر الشراء للجرام" data-en="paid per gram">سعر الشراء للجرام</label><input id="sb-buy-price" type="number" inputmode="decimal" min="0" step="1"></div><div><label data-ar="تاريخ البيع" data-en="sold on">تاريخ البيع</label><input id="sb-sell-date" type="date" min="2016-03-31" max="2026-12-07" value="2026-12-07"></div><div><label data-ar="سعر البيع للجرام" data-en="sold per gram">سعر البيع للجرام</label><input id="sb-sell-price" type="number" inputmode="decimal" min="0" step="1"></div><div><label data-ar="الوزن بالجرام" data-en="weight, grams">الوزن بالجرام</label><input id="sb-grams" type="number" inputmode="decimal" min="0" step="0.5" value="10"></div><div><label data-ar="العيار" data-en="karat">العيار</label><select id="sb-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div></div><div class="note" data-ar="سعر الشراء هو اللي دفعته فعلًا للجرام (شامل المصنعية)، وسعر البيع هو اللي هتقبضه. سعر المعدن بنحسبه من تاريخنا لنفس الشهر والعيار." data-en="The buy price is what you actually paid per gram, making charge included; the sell price is what you get. The metal price comes from our history for that month and karat.">سعر الشراء هو اللي دفعته فعلًا للجرام، شامل المصنعية.</div><div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section><section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="النتيجة" data-en="The result">النتيجة</div><div class="card-s" data-ar="ربح أو خسارة، والمصنعية مفصولة" data-en="profit or loss, with the making charge separated">ربح أو خسارة، والمصنعية مفصولة</div></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء" data-en="metal value when bought">قيمة المعدن وقت الشراء</span><b id="sb-metal-buy">—</b></div><div><span data-ar="اللي دفعته" data-en="what you paid">اللي دفعته</span><b id="sb-paid">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="sb-mc">—</b></div><div><span data-ar="نسبتها من المعدن" data-en="share of metal">نسبتها من المعدن</span><b id="sb-mcpct">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت البيع" data-en="metal value when sold">قيمة المعدن وقت البيع</span><b id="sb-metal-sell">—</b></div><div><span data-ar="اللي قبضته" data-en="what you got">اللي قبضته</span><b id="sb-got">—</b></div></div><div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة (جنيه)" data-en="profit or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="sb-profit">—</b></div><div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct">—</b></div></div><div class="out" style="grid-template-columns:1fr"><div><span data-ar="الحكم على المصنعية" data-en="making-charge reading">الحكم على المصنعية</span><b id="sb-verdict" class="verdict">—</b></div></div><div class="note" data-ar="الربح محسوب على السعرين اللي كتبتهم، فالمصنعية اللي دفعتها وقت الشراء داخلة في الحساب. الضريبة والدمغة مش مفصولة، والمقارنة بين الشهرين بالسعر اللي كتبته مش بسعر السوق." data-en="Profit is computed from the two prices you entered, so the making charge you paid is already inside it. VAT and hallmark fees are not separated, and the comparison uses your prices, not the market.">المصنعية اللي دفعتها وقت الشراء داخلة في الحساب.</div></section><section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="إزاي بنحسب" data-en="How we compute">إزاي بنحسب</div><div class="card-s" data-ar="الخطوات بالأرقام، بدون تقريب مخفي" data-en="the steps, with nothing hidden">الخطوات بالأرقام، بدون تقريب مخفي</div></div></div><div class="note" style="font-size:12px;line-height:1.8" data-ar-html="قيمة المعدن = سعر عيار ٢١ في نهاية الشهر × العيار ÷ ٢١ × الجرامات. المصنعية = (سعر الشراء − سعر المعدن للجرام) × الجرامات. الربح = (سعر البيع − سعر الشراء) × الجرامات. كل الأسعار بالجنيه المصري، والتاريخ شهرية، فالسعر بيمثل نهاية الشهر." data-en-html="Metal value = the 21K month-end price × karat ÷ 21 × grams. Making charge = (buy price − metal price per gram) × grams. Profit = (sell price − buy price) × grams. All figures in EGP, history is monthly, so each price stands for that month end.">قيمة المعدن = سعر عيار ٢١ × العيار ÷ ٢١ × الجرامات.</div><div class="src"><span data-ar="الأسعار من" data-en="Prices from">الأسعار من</span> <a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span><span data-ar="آخر تحديث" data-en="as of">آخر تحديث</span> <span data-live="asOf">—</span><span>·</span><span data-live="source">—</span><span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section></main>
 <div class="footer">
   <div data-ar-html="أسعار الدهب والدولار من &lt;a href=&quot;https://getdaleelak.com&quot; rel=&quot;noopener&quot;&gt;دليلَك · getdaleelak.com&lt;/a&gt;. الأرقام استرشادية وليست نصيحة مالية." data-en-html="Gold and dollar prices from &lt;a href=&quot;https://getdaleelak.com&quot; rel=&quot;noopener&quot;&gt;Daleelak · getdaleelak.com&lt;/a&gt;. Figures are indicative, not financial advice.">أسعار الدهب والدولار من <a href="https://getdaleelak.com" rel="noopener">دليلَك · getdaleelak.com</a>. الأرقام استرشادية وليست نصيحة مالية.</div>
   <div data-ar-html="التاريخ: نهايات الشهور من BIS و CBE و Gramaty و COMEX." data-en-html="History: month-end closes from BIS, CBE, Gramaty and COMEX.">التاريخ: نهايات الشهور من BIS و CBE و Gramaty و COMEX.</div>

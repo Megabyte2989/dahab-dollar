@@ -409,6 +409,7 @@
     LANG = lang;
     localStorage.setItem("sabika-lang", lang);
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-ar]").forEach(function (el) {
       var t = el.getAttribute("data-" + lang);
       if (t !== null) el.textContent = t;

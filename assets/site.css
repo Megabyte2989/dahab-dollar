@@ -105,3 +105,59 @@ input[type=date]{color-scheme:dark}
 .freshtag.is-saved::before{background:#E9B75C}
 .freshtag.is-stale{color:#f3c4b4;border-color:rgba(214,120,90,.38);background:rgba(214,120,90,.08)}
 .freshtag.is-stale::before{background:#d6785a}
+
+/* ---------- P3 design system: tokens, type scale, Arabic typography ---------- */
+:root{
+  --font-latin:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-ar:"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --fs-xs:10.5px; --fs-sm:11.5px; --fs-base:12.5px; --fs-md:14px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:30px; --fs-3xl:44px;
+  --lh-tight:1.15; --lh-body:1.6; --lh-ar:1.7;
+  --r-pill:999px; --hair:1px solid var(--line); --hair-2:1px solid var(--line-2);
+}
+[dir="rtl"]{font-family:var(--font-ar)}
+/* Arabic script must not be letter-spaced: it breaks the joins between letters */
+[dir="rtl"] .pill,[dir="rtl"] .tag,[dir="rtl"] .kpi-label,[dir="rtl"] .card-s,
+[dir="rtl"] .fact dt,[dir="rtl"] .ev .d,[dir="rtl"] .brand small,[dir="rtl"] table.data th,
+[dir="rtl"] .lang button,[dir="rtl"] .calc label,[dir="rtl"] .scrollhint,[dir="rtl"] .out span{
+  letter-spacing:0; text-transform:none;
+}
+/* legibility floor: no Arabic below 10.5px */
+.src,.note{font-size:var(--fs-sm);line-height:var(--lh-ar)}
+[dir="rtl"] .lede{line-height:var(--lh-ar)}
+table.data th{font-size:var(--fs-xs)}
+.tag{font-size:var(--fs-xs)}
+.kpi-label,.fact dt,.ev .d{font-size:var(--fs-xs)}
+.ev .src{font-size:var(--fs-xs)}
+.card-s,.chip,.kpi-foot,.legend span{font-size:var(--fs-sm)}
+.pill,.scrollhint{font-size:var(--fs-xs)}
+.footer{font-size:var(--fs-sm)}
+.scrollhint::after{content:"←"}
+[dir="ltr"] .scrollhint::after{content:"→"}
+
+/* ---------- P3b: RTL banner geometry + mobile density (usability pass) ---------- */
+[dir="rtl"] .banner .row{padding:0 236px 0 22px}
+[dir="rtl"] .banner .art{transform:scaleX(-1)}
+[dir="rtl"] .banner .ar{text-align:right}
+@media (max-width:640px){
+  .banner{height:auto;min-height:0;padding:12px 0}
+  .banner .row{padding:0 14px;gap:10px;flex-wrap:wrap;height:auto}
+  [dir="rtl"] .banner .row{padding:0 14px}
+  .banner .art{display:none}
+  .banner h1{font-size:22px;margin-top:4px}
+  .banner .ar{font-size:13px;margin-top:2px}
+  .banner .sub{font-size:10.5px;margin-top:2px}
+  .card{padding:12px 14px}
+  .calc{gap:6px}
+  .calc label{margin-bottom:2px}
+  .calc input,.calc select{padding:6px 10px;font-size:15px}
+  .out{gap:6px;padding:8px 10px}
+  .out b{font-size:17px;margin-top:2px}
+}
+
+/* mobile: nav on one scrollable row instead of wrapping into 3 rows */
+@media (max-width:640px){
+  .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;flex:none}
+  .topbar{gap:8px;margin-bottom:4px}
+}

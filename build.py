@@ -59,7 +59,7 @@ def nav(active):
 
 def shell(key, title_ar, title_en, desc_ar, desc_en, body):
     return """<!doctype html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -215,9 +215,9 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="out"><div><span data-ar="التغير" data-en="change">التغير</span><b id="r-pct">—</b></div>'
          '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="r-abs">—</b></div>'
          '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="r-verdict" class="verdict">—</b></div></div>'
-         '<div class="out"><div><span data-ar="المبلغ في البداية" data-en="put in at the start">المبلغ في البداية</span><b id="r-amt-start">—</b></div>'
-         '<div><span data-ar="بقى كام في الآخر" data-en="worth at the end">بقى كام</span><b id="r-amt-end">—</b></div>'
-         '<div><span data-ar="الربح أو الخسارة" data-en="gain or loss">الربح أو الخسارة</span><b id="r-amt-gain">—</b></div></div>'
+         '<div class="out"><div><span data-ar="المبلغ في البداية (جنيه)" data-en="put in at the start (EGP)">المبلغ في البداية (جنيه)</span><b id="r-amt-start">—</b></div>'
+         '<div><span data-ar="بقى كام في الآخر (جنيه)" data-en="worth at the end (EGP)">بقى كام (جنيه)</span><b id="r-amt-end">—</b></div>'
+         '<div><span data-ar="الربح أو الخسارة (جنيه)" data-en="gain or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="r-amt-gain">—</b></div></div>'
          '<div class="note" id="r-res" data-ar="دليلَك بيوفر آخر ٣٠ يوم يوم بيوم، فالتواريخ جوّه الفترة دي بتتحسب يومي. قبل كده بنستخدم نهايات الشهور (١٣٠ نقطة من مارس ٢٠١٦)، والتاريخ اللي تحت النتيجة بيقول أي دقة استخدمناها." '
          'data-en="Daleelak gives the last 30 days day by day, so dates inside that window are daily. Before it we use month-end closes (130 points since March 2016), and the line under the result says which resolution was used.">'
          'الدقة بتتغير حسب التاريخ.</div>'
@@ -283,9 +283,9 @@ body += card("حاسبة الدهب", "Gold calculator", "الجرامات وا�
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
              '<div><label data-ar="العملة" data-en="currency">العملة</label><input value="جنيه مصري" disabled></div>'
              '</div><div class="out">'
-             '<div><span data-ar="تكلفة الشراء" data-en="cost to buy">تكلفة الشراء</span><b id="c-cost">—</b></div>'
-             '<div><span data-ar="سعر إعادة البيع" data-en="sell back">سعر إعادة البيع</span><b id="c-sell">—</b></div>'
-             '<div><span data-ar="الفرق" data-en="the spread">الفرق</span><b data-live="sellerGap">—</b></div>'
+             '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost">—</b></div>'
+             '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell">—</b></div>'
+             '<div><span data-ar="الفرق (جنيه)" data-en="the spread (EGP)">الفرق (جنيه)</span><b data-live="sellerGap">—</b></div>'
              '</div><div class="note" data-ar="الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء، بنفس اللحظة. المصنعية والدمغة مش محسوبين. الأرقام استرشادية." '
              'data-en="Buying at the cheapest ask, selling at the best bid, same moment. Making charges and hallmark fees are not included. Indicative.">'
              'الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء. المصنعية مش محسوبة.</div>', "s6")
@@ -295,8 +295,8 @@ body += card("فاحص المصنعية", "Making-charge checker", "السعر �
              '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-mgrams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-mkarat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
              '</div><div class="out">'
-             '<div><span data-ar="قيمة المعدن" data-en="metal value">قيمة المعدن</span><b id="c-metal">—</b></div>'
-             '<div><span data-ar="المصنعية" data-en="making charge">المصنعية</span><b id="c-charge">—</b></div>'
+             '<div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="c-metal">—</b></div>'
+             '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge">—</b></div>'
              '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct">—</b></div>'
              '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="c-verdict" class="verdict">—</b></div>'
              '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام استرشادية." '
@@ -380,11 +380,11 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="card-s" data-ar="ربح أو خسارة، والمصنعية مفصولة" data-en="profit or loss, with the making charge separated">ربح أو خسارة، والمصنعية مفصولة</div></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء" data-en="metal value when bought">قيمة المعدن وقت الشراء</span><b id="sb-metal-buy">—</b></div>'
          '<div><span data-ar="اللي دفعته" data-en="what you paid">اللي دفعته</span><b id="sb-paid">—</b></div></div>'
-         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية" data-en="making charge">المصنعية</span><b id="sb-mc">—</b></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="sb-mc">—</b></div>'
          '<div><span data-ar="نسبتها من المعدن" data-en="share of metal">نسبتها من المعدن</span><b id="sb-mcpct">—</b></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت البيع" data-en="metal value when sold">قيمة المعدن وقت البيع</span><b id="sb-metal-sell">—</b></div>'
          '<div><span data-ar="اللي قبضته" data-en="what you got">اللي قبضته</span><b id="sb-got">—</b></div></div>'
-         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة" data-en="profit or loss">الربح أو الخسارة</span><b id="sb-profit">—</b></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة (جنيه)" data-en="profit or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="sb-profit">—</b></div>'
          '<div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct">—</b></div></div>'
          '<div class="out" style="grid-template-columns:1fr"><div><span data-ar="الحكم على المصنعية" data-en="making-charge reading">الحكم على المصنعية</span><b id="sb-verdict" class="verdict">—</b></div></div>'
          '<div class="note" data-ar="الربح محسوب على السعرين اللي كتبتهم، فالمصنعية اللي دفعتها وقت الشراء داخلة في الحساب. الضريبة والدمغة مش مفصولة، والمقارنة بين الشهرين بالسعر اللي كتبته مش بسعر السوق." '
@@ -422,7 +422,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
         '<div class="calc"><div><label data-ar="الوزن" data-en="weight">الوزن</label><select id="bl-g"><option value="1">1 جم</option><option value="2.5">2.5 جم</option><option value="5" selected>5 جم</option><option value="10">10 جم</option><option value="20">20 جم</option><option value="50">50 جم</option><option value="100">100 جم</option></select></div>'
         '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="bl-k"><option value="24" selected>24</option><option value="21">21</option></select></div>'
         '<div><label data-ar="المصنعية" data-en="making charge">المصنعية</label><select id="bl-mc"><option value="0" selected>من غير مصنعية</option><option value="0.02">2%</option><option value="0.04">4%</option><option value="0.06">6%</option><option value="0.08">8%</option></select></div></div>'
-        '<div class="out"><div><span data-ar="قيمة المعدن" data-en="metal value">قيمة المعدن</span><b id="bl-metal">—</b></div>'
+        '<div class="out"><div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="bl-metal">—</b></div>'
         '<div><span data-ar="بعد المصنعية" data-en="with making charge">بعد المصنعية</span><b id="bl-total">—</b></div>'
         '<div><span data-ar="سعر الجرام" data-en="per gram">سعر الجرام</span><b id="bl-ppu">—</b></div></div>'
         '<div class="note" data-ar="دي قيمة المعدن من سعر الجرام اللي عندنا، مش سعر شركة معينة. أسعار الشركات (بي تي سي، جولد ايرا، سليمة وغيرهم) عند سبايك مصر، والرابط تحت." '
