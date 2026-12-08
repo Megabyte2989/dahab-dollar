@@ -67,6 +67,7 @@
     setText("usd", nf(V.usd, 2));
     setText("usdSell", nf(V.usdSell, 2));
     setText("usdBench", nf(V.usdBench, 2));
+    renderHook();
     setText("lowAsk", nf(V.lowAsk, 2));
     setText("highBid", nf(V.highBid, 2));
     setText("bankGap", nf(V.bankGap, 2));
@@ -83,6 +84,8 @@
     renderTables();
     calcAll();
   }
+
+  function renderHook() { try { extraCalc(); } catch (e) {} }
 
   function renderTables() {
     var banks = (V.banks || []).slice().sort(function (a, b) { return a.sell - b.sell; });
@@ -230,7 +233,61 @@
     put("d-abs", nf(p1 - p0, 0));
   }
 
-  function extraCalc() { rangeCompare(); buySell(); dailyWindow(); }
+  function fxRate() { return (V && V.usd) || null; }
+
+  function amountCalc() {
+    var amt = val("am-amount"), curEl = document.getElementById("am-cur");
+    if (!amt || isNaN(amt)) return;
+    var cur = curEl ? curEl.value : "EGP";
+    var k = val("am-karat") || 21;
+    var mcEl = document.getElementById("am-mc");
+    var mc = mcEl ? parseFloat(mcEl.value) : 0;
+    var fx = fxRate();
+    var egp = cur === "USD" ? (fx ? amt * fx : NaN) : amt;
+    if (isNaN(egp)) return;
+    var p = priceFor(null, k);
+    var base = (V && V.g21) ? V.g21 * k / 21 : null;
+    if (!base) return;
+    var ppu = base * (1 + mc);
+    var grams = egp / ppu;
+    put("am-grams", nf(grams, 2));
+    put("am-ppu", nf(ppu, 0));
+    put("am-fx", cur === "USD" ? nf(fx, 2) : "\u2014");
+    put("am-i1", nf(Math.floor(grams), 0));
+    put("am-i5", nf(Math.floor(grams / 5), 0));
+    put("am-i10", nf(Math.floor(grams / 10), 0));
+    put("am-ip", nf(Math.floor(grams / 8), 0));
+  }
+
+  function bullionCalc() {
+    var gEl = document.getElementById("bl-g");
+    if (!gEl) return;
+    var g = parseFloat(gEl.value), k = val("bl-k") || 24;
+    var mcEl = document.getElementById("bl-mc");
+    var mc = mcEl ? parseFloat(mcEl.value) : 0;
+    if (!V || !V.g21) return;
+    var ppu = V.g21 * k / 21;
+    var metal = ppu * g, total = metal * (1 + mc);
+    put("bl-metal", nf(metal, 0));
+    put("bl-total", nf(total, 0));
+    put("bl-ppu", nf(ppu, 0));
+  }
+
+  function rangeAmount() {
+    var amtEl = document.getElementById("r-amount");
+    if (!amtEl) return;
+    var amt = parseFloat(amtEl.value);
+    var f = document.getElementById("r-from"), t = document.getElementById("r-to");
+    if (!f || !t || !amt) { put("r-amt-start", "\u2014"); put("r-amt-end", "\u2014"); put("r-amt-gain", "\u2014"); return; }
+    var a = priceFor(f.value, 21), b = priceFor(t.value, 21);
+    if (!a || !b || !a.p) { put("r-amt-start", "\u2014"); put("r-amt-end", "\u2014"); put("r-amt-gain", "\u2014"); return; }
+    var end = amt * (b.p / a.p), gain = end - amt;
+    put("r-amt-start", nf(amt, 0));
+    put("r-amt-end", nf(end, 0));
+    put("r-amt-gain", (gain > 0 ? "+" : "") + nf(gain, 0) + " (" + pct(gain / amt, 1) + ")");
+  }
+
+  function extraCalc() { rangeCompare(); buySell(); dailyWindow(); amountCalc(); bullionCalc(); rangeAmount(); }
 
   function applyLang(lang) {
     LANG = lang;
@@ -301,7 +358,7 @@
       var el = document.getElementById(id);
       if (el) el.addEventListener("input", function () { el.dataset.dirty = "1"; });
     });
-    ["r-from", "r-to", "sb-buy-date", "sb-sell-date", "sb-karat"].forEach(function (id) {
+    ["r-from", "r-to", "r-amount", "sb-buy-date", "sb-sell-date", "sb-karat", "am-amount", "am-cur", "am-karat", "am-mc", "bl-g", "bl-k", "bl-mc"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) { el.addEventListener("change", extraCalc); el.addEventListener("input", extraCalc); }
     });

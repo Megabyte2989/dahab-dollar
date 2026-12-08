@@ -209,10 +209,14 @@ body += chart_block(0, "s12", "المؤشر: مارس 2016 = 100", "Index, March
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="قارن بين تاريخين" data-en="Compare two dates">قارن بين تاريخين</div>'
          '<div class="card-s" data-ar="عيار 21 · يومي لآخر ٣٠ يوم، وقبل كده نهاية شهر" data-en="21K · daily for the last 30 days, month-end before that">عيار 21، من نهايات الشهور المسجلة</div></div></div>'
          '<div class="calc"><div><label data-ar="من تاريخ" data-en="from">من تاريخ</label><input id="r-from" type="date" min="%s" max="%s" value="%s"></div>'
-         '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
+         '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div>'
+         '<div><label data-ar="لو كنت شاري بـ (جنيه)" data-en="if you had bought (EGP)">لو كنت شاري بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
          '<div class="out"><div><span data-ar="التغير" data-en="change">التغير</span><b id="r-pct">—</b></div>'
          '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="r-abs">—</b></div>'
          '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="r-verdict" class="verdict">—</b></div></div>'
+         '<div class="out"><div><span data-ar="المبلغ في البداية" data-en="put in at the start">المبلغ في البداية</span><b id="r-amt-start">—</b></div>'
+         '<div><span data-ar="بقى كام في الآخر" data-en="worth at the end">بقى كام</span><b id="r-amt-end">—</b></div>'
+         '<div><span data-ar="الربح أو الخسارة" data-en="gain or loss">الربح أو الخسارة</span><b id="r-amt-gain">—</b></div></div>'
          '<div class="note" id="r-res" data-ar="دليلَك بيوفر آخر ٣٠ يوم يوم بيوم، فالتواريخ جوّه الفترة دي بتتحسب يومي. قبل كده بنستخدم نهايات الشهور (١٣٠ نقطة من مارس ٢٠١٦)، والتاريخ اللي تحت النتيجة بيقول أي دقة استخدمناها." '
          'data-en="Daleelak gives the last 30 days day by day, so dates inside that window are daily. Before it we use month-end closes (130 points since March 2016), and the line under the result says which resolution was used.">'
          'الدقة بتتغير حسب التاريخ.</div>'
@@ -391,6 +395,57 @@ body += card("إزاي بنحسب", "How we compute", "الخطوات بالأر
              'قيمة المعدن = سعر عيار ٢١ × العيار ÷ ٢١ × الجرامات.</div>')
 body += '</main>'
 PAGES_HTML["calculator"] = body
+
+
+body = ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="معايا كام وأجيب إيه" data-en="What can I buy">معايا كام وأجيب إيه</div>'
+        '<div class="card-s" data-ar="اكتب المبلغ، اختار العيار، وشوف الجرامات وأقرب قطعة" data-en="enter an amount, pick a karat, see grams and the nearest piece">اكتب المبلغ وشوف الجرامات</div></div></div>'
+        '<div class="calc"><div><label data-ar="المبلغ" data-en="amount">المبلغ</label><input id="am-amount" type="number" inputmode="decimal" min="0" step="500" value="20000"></div>'
+        '<div><label data-ar="العملة" data-en="currency">العملة</label><select id="am-cur"><option value="EGP" selected>جنيه مصري</option><option value="USD">دولار</option></select></div>'
+        '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="am-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
+        '<div><label data-ar="المصنعية المفترضة" data-en="assumed making charge">المصنعية المفترضة</label><select id="am-mc"><option value="0" selected>من غير مصنعية</option><option value="0.04">4%</option><option value="0.06">6%</option><option value="0.08">8%</option><option value="0.10">10%</option></select></div></div>'
+        '<div class="out"><div><span data-ar="الجرامات" data-en="grams">الجرامات</span><b id="am-grams">—</b></div>'
+        '<div><span data-ar="سعر الجرام المستخدم" data-en="price per gram used">سعر الجرام</span><b id="am-ppu">—</b></div>'
+        '<div><span data-ar="سعر الدولار المستخدم" data-en="dollar rate used">سعر الدولار</span><b id="am-fx">—</b></div></div>'
+        '<div class="out" style="grid-template-columns:1fr 1fr 1fr 1fr"><div><span data-ar="جرامات" data-en="1g">جرامات</span><b id="am-i1">—</b></div>'
+        '<div><span data-ar="سبيكة ٥ جم" data-en="5g bar">سبيكة ٥ جم</span><b id="am-i5">—</b></div>'
+        '<div><span data-ar="سبيكة ١٠ جم" data-en="10g bar">سبيكة ١٠ جم</span><b id="am-i10">—</b></div>'
+        '<div><span data-ar="جنيه ذهب" data-en="gold pound">جنيه ذهب</span><b id="am-ip">—</b></div></div>'
+        '<div class="note" data-ar="الجرامات محسوبة على سعر المعدن الحالي للعيار اللي اخترته. لو اخترت مصنعية، بنقسم على السعر بعد المصنعية. الضريبة (١٤٪ على متوسط المصنعية) والدمغة مش داخلة هنا، وتفاصيلهم في كارت المصنعية تحت. الجنيه الذهب = ٨ جرام عيار ٢١." '
+        'data-en="Grams are computed from the current metal price for the karat you picked. If you pick a making charge, we divide by the price after it. VAT (14% on the agreed average making charge) and the hallmark fee are not included here; see the making-charge card below. A gold pound is 8 grams of 21K.">'
+        'الجرامات على سعر المعدن، من غير ضريبة ولا دمغة.</div>'
+        '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
+        '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+
+body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="السبائك بأوزانها" data-en="Bullion by weight">السبائك بأوزانها</div>'
+        '<div class="card-s" data-ar="قيمة المعدن للسبيكة، بمصنعية تفترضها انت" data-en="the metal value of a bar, with a making charge you choose">قيمة المعدن للسبيكة</div></div></div>'
+        '<div class="calc"><div><label data-ar="الوزن" data-en="weight">الوزن</label><select id="bl-g"><option value="1">1 جم</option><option value="2.5">2.5 جم</option><option value="5" selected>5 جم</option><option value="10">10 جم</option><option value="20">20 جم</option><option value="50">50 جم</option><option value="100">100 جم</option></select></div>'
+        '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="bl-k"><option value="24" selected>24</option><option value="21">21</option></select></div>'
+        '<div><label data-ar="المصنعية" data-en="making charge">المصنعية</label><select id="bl-mc"><option value="0" selected>من غير مصنعية</option><option value="0.02">2%</option><option value="0.04">4%</option><option value="0.06">6%</option><option value="0.08">8%</option></select></div></div>'
+        '<div class="out"><div><span data-ar="قيمة المعدن" data-en="metal value">قيمة المعدن</span><b id="bl-metal">—</b></div>'
+        '<div><span data-ar="بعد المصنعية" data-en="with making charge">بعد المصنعية</span><b id="bl-total">—</b></div>'
+        '<div><span data-ar="سعر الجرام" data-en="per gram">سعر الجرام</span><b id="bl-ppu">—</b></div></div>'
+        '<div class="note" data-ar="دي قيمة المعدن من سعر الجرام اللي عندنا، مش سعر شركة معينة. أسعار الشركات (بي تي سي، جولد ايرا، سليمة وغيرهم) عند سبايك مصر، والرابط تحت." '
+        'data-en="This is the metal value from our own per-gram price, not any one the price of any single company. Company prices (BTC, Gold Era, Salima and others) are published by Sabayek Egypt, linked below.">'
+        'دي قيمة المعدن، مش سعر شركة.</div>'
+        '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
+        '<a href="https://www.sabayekegypt.com/gold-bullion/" rel="noopener nofollow">أسعار الشركات عند سبايك مصر</a></div></section>')
+
+body += ('<section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="المصنعية والضريبة والدمغة" data-en="Making charge, VAT and hallmark">المصنعية والضريبة والدمغة</div>'
+        '<div class="card-s" data-ar="المعادلة اللي تحاسب بيها المحل" data-en="the formula you can check a shop with">المعادلة اللي تحاسب بيها المحل</div></div></div>'
+        '<div class="note" style="font-size:13px;line-height:2" data-ar-html="سعر القطعة = <b>(سعر جرام العيار × الوزن)</b> + <b>(المصنعية × الوزن)</b> + <b>(٠.١٤ × متوسط المصنعية المعتمد × الوزن)</b> + <b>(رسم الدمغة × الوزن)</b>">'
+        'data-en-html="Piece price = <b>(gram price of the karat × weight)</b> + <b>(making charge × weight)</b> + <b>(0.14 × the agreed average making charge × weight)</b> + <b>(hallmark fee × weight)</b>">'
+        'سعر القطعة = سعر المعدن + المصنعية + ضريبة المصنعية + الدمغة</div>'
+        '<div class="note" style="font-size:12.5px;line-height:1.9" data-ar-html="<b>١. قيمة المعدن</b>: سعر جرام العيار × الوزن. <br><b>٢. المصنعية</b>: اللي بياخدها المحل، وبتختلف من قطعة للتانية ومن محل لمحل. <br><b>٣. الضريبة ١٤٪</b>: على المصنعية بس، ومش على الدهب نفسه. والمهم: مش بتتحسب على المصنعية اللي بتدفعها، لكن على <b>متوسط مصنعية معتمد</b> بتتفق عليه مصلحة الضرائب مع شعبة الدهب كل سنة. من يوليو ٢٠٢٦ لحد يونيو ٢٠٢٧ المتوسط ٦٤.٤١ جنيه لجرام عيار ٢١ و٩٦.٦٤ جنيه لعيار ١٨، يعني الضريبة ٩.٠٢ و١٣.٥٣ جنيه للجرام، مهما كانت مصنعية المحل. <br><b>٤. رسم الدمغة</b>: بيتحسب بالجرام، وبتتحصله مصلحة دمغ المصوغات والموازين التابعة لوزارة التموين مقابل فحص العيار وضرب الدمغة.">'
+        'data-en-html="<b>1. Metal value</b>: gram price of the karat × weight. <br><b>2. Making charge</b>: what the shop takes, and it differs by piece and by shop. <br><b>3. VAT at 14%</b>: on the making charge only, never on the gold. And the part that matters: it is not charged on what the shop asks you, but on an <b>agreed average making charge</b> the Tax Authority sets yearly with the gold division. From July 2026 to June 2027 that average is 64.41 EGP per gram for 21K and 96.64 for 18K, so the tax is 9.02 and 13.53 EGP per gram whatever the shop charges. <br><b>4. Hallmark fee</b>: charged per gram by the Mint authority at the Ministry of Supply, for testing the karat and striking the stamp.">'
+        'قيمة المعدن + المصنعية + ١٤٪ على المتوسط المعتمد + الدمغة.</div>'
+        '<div class="note" data-ar="المتوسطات دي للضريبة فقط ومش بتعكس المصنعية الفعلية في السوق، ده كلام مصلحة الضرائب نفسها. والأساس القانوني: قانون الضريبة على القيمة المضافة ٦٧ لسنة ٢٠١٦، وبروتوكول ١١ أبريل ٢٠٢٢ بين المصلحة والاتحاد العام للغرف التجارية." '
+        'data-en="Those averages are for tax purposes only and do not reflect the real making charge in the market, per the Tax Authority itself. Legal basis: VAT Law 67 of 2016 and the 11 April 2022 protocol between the Authority and the Federation of Chambers of Commerce.">'
+        'المتوسطات للضريبة فقط، مش سعر السوق.</div>'
+        '<div class="src"><a href="https://dahabalyoum.com/guides/gold-tax-egypt/" rel="noopener nofollow">ذهب اليوم · ضريبة الذهب ٢٠٢٦</a><span>·</span>'
+        '<a href="https://goldatlasarabia.com/articles/egypt-gold-tax-stamp-customs" rel="noopener nofollow">Gold Atlas · ضريبة المصنعية والدمغة</a><span>·</span>'
+        '<span data-ar="الأرقام منشورة، مش نصيحة ضريبية" data-en="published figures, not tax advice">أرقام منشورة، مش نصيحة ضريبية</span></div></section>')
+
+PAGES_HTML["karats"] = PAGES_HTML["karats"].replace("</main>", body + "</main>")
 
 TITLES = {
     "index": ("الدهب والدولار في مصر", "أسعار الدهب والدولار في مصر الآن، مع تاريخ ١٣٠ شهر وتاريخ الأسعار."),
