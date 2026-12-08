@@ -1,0 +1,432 @@
+# -*- coding: utf-8 -*-
+"""Build the Sabika site from the approved dashboard design."""
+import json, os, html
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "public")
+SITE = {
+    "name_ar": "دهب ودولار", "name_en": "Dahab Dollar",
+    "tag_ar": "استثمار الدهب والدولار في مصر", "tag_en": "Gold and the dollar, in Egypt",
+    "domain": "dahab-dollar.vercel.app",
+}
+CSS = open(os.path.join(ROOT, "assets/base.css")).read()
+CSS += "\n" + open(os.path.join(ROOT, "assets/site.css")).read()
+CHARTS = json.load(open(os.path.join(ROOT, "src/charts.json")))
+SNAP = json.load(open(os.path.join(ROOT, "src/snapshot.json")))
+for a in SNAP["assets"].values():
+    a.pop("series", None)
+HIST = json.load(open(os.path.join(ROOT, "src/history.json")))["rows"]
+MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def month_options(selected):
+    out = []
+    for r in HIST:
+        d = r["d"]
+        y, m = d[:4], int(d[5:7])
+        v = d[:7]
+        ar = "%s %s" % (MONTHS_AR[m - 1], y)
+        en = "%s %s" % (MONTHS_EN[m - 1], y)
+        sel = ' selected' if v == selected else ''
+        out.append('<option value="%s"%s data-ar="%s" data-en="%s">%s</option>' % (v, sel, ar, en, ar))
+    return "".join(out)
+
+PAGES = [
+    ("", "index", "الرئيسية", "Overview"),
+    ("performance", "performance", "الأداء", "Performance"),
+    ("decision", "decision", "القرار", "Decision"),
+    ("pound", "pound", "الجنيه", "The pound"),
+    ("karats", "karats", "العيارات", "Karats"),
+    ("retailers", "retailers", "المحلات", "Retailers"),
+    ("banks", "banks", "البنوك", "Banks"),
+    ("calculator", "calculator", "الحاسبة", "Calculator"),
+]
+
+
+def e(s):
+    return html.escape(s, quote=True)
+
+
+def nav(active):
+    out = []
+    for slug, key, ar, en in PAGES:
+        cur = ' aria-current="page"' if key == active else ""
+        href = "/" if slug == "" else "/" + slug
+        out.append('<a href="%s"%s data-ar="%s" data-en="%s">%s</a>' % (href, cur, e(ar), e(en), e(ar)))
+    return "".join(out)
+
+
+def shell(key, title_ar, title_en, desc_ar, desc_en, body):
+    return """<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{ta} · {na}</title>
+<meta name="description" content="{da}">
+<meta property="og:title" content="{ta} · {na}">
+<meta property="og:description" content="{da}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<style>{css}</style>
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <div class="brand"><span class="mark"></span><span data-ar="{na}" data-en="{ne}">{na}</span><small data-ar="{ga}" data-en="{ge}">{ga}</small></div>
+  <nav class="nav">{nav}</nav>
+  <div class="lang"><button data-lang="ar" aria-pressed="true">عربي</button><button data-lang="en" aria-pressed="false">EN</button></div>
+</div>
+{body}
+<div class="footer">
+  <div data-ar-html="{fa_ar}" data-en-html="{fa_en}">{fa_ar_plain}</div>
+  <div data-ar-html="{fb_ar}" data-en-html="{fb_en}">{fb_ar}</div>
+</div>
+</div>
+<script>window.SABIKA_SNAPSHOT = {snap};</script>
+<script src="/assets/app.js"></script>
+</body>
+</html>""".format(
+        ta=e(title_ar), na=e(SITE["name_ar"]), ne=e(SITE["name_en"]), da=e(desc_ar),
+        ga=e(SITE["tag_ar"]), ge=e(SITE["tag_en"]), css=CSS, nav=nav(key), body=body,
+        snap=json.dumps(SNAP, ensure_ascii=False),
+        fa_ar=e('أسعار الدهب والدولار من <a href="https://getdaleelak.com" rel="noopener">دليلَك · getdaleelak.com</a>. الأرقام استرشادية وليست نصيحة مالية.'),
+        fa_en=e('Gold and dollar prices from <a href="https://getdaleelak.com" rel="noopener">Daleelak · getdaleelak.com</a>. Figures are indicative, not financial advice.'),
+        fa_ar_plain='أسعار الدهب والدولار من <a href="https://getdaleelak.com" rel="noopener">دليلَك · getdaleelak.com</a>. الأرقام استرشادية وليست نصيحة مالية.',
+        fb_ar=e('التاريخ: نهايات الشهور من BIS و CBE و Gramaty و COMEX.'),
+        fb_en=e('History: month-end closes from BIS, CBE, Gramaty and COMEX.'),
+    )
+
+
+def band(no, ar_title, en_title, ar_sub, en_sub, page="index"):
+    art = CHARTS.get(page, {}).get("art") or CHARTS["index"]["art"]
+    art_inner = art[art.find(">") + 1:] if art else ""
+    return """<header class="banner">
+<div class="art">%s</div>
+<div class="row"><div class="titles">
+<span class="pill"><span class="dot"></span><span data-ar="مصر · دهب × دولار · صفحة %d/7" data-en="Egypt · gold × dollar · page %d/7">مصر · دهب × دولار · صفحة %d/7</span></span>
+<h1 data-ar="%s" data-en="%s">%s</h1>
+<p class="ar" lang="ar" dir="rtl"><span data-ar="%s" data-en="%s">%s</span></p>
+<p class="sub" data-ar="%s" data-en="%s">%s</p>
+</div></div></header>""" % (art_inner, no, no, no, e(ar_title), e(en_title), e(ar_title),
+                            e(SITE["tag_ar"]), e(SITE["tag_en"]), e(SITE["tag_ar"]),
+                            e(ar_sub), e(en_sub), e(ar_sub))
+
+
+def kpi(ar_label, en_label, live, unit, ar_foot, en_foot, cls=""):
+    u = '<span class="u">%s</span>' % unit if unit else ""
+    return ('<div class="card tight"><div class="kpi-label" data-ar="%s" data-en="%s">%s</div>'
+            '<div class="kpi-value %s"><span data-live="%s">—</span>%s</div>'
+            '<div class="kpi-foot" data-ar="%s" data-en="%s">%s</div></div>'
+            % (e(ar_label), e(en_label), e(ar_label), cls, live, u, e(ar_foot), e(en_foot), e(ar_foot)))
+
+
+SRC = ('<div class="src"><span data-ar="الأسعار من" data-en="Prices from">الأسعار من</span> '
+       '<a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a>'
+       '<span>·</span><span data-ar="آخر تحديث" data-en="as of">آخر تحديث</span> <span data-live="asOf">—</span>'
+       '<span>·</span><span data-live="source">—</span>'
+       '<span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div>')
+
+
+def card(ar_t, en_t, ar_s, en_s, inner, span="s12"):
+    sub = '<div class="card-s" data-ar="%s" data-en="%s">%s</div>' % (e(ar_s), e(en_s), e(ar_s)) if ar_s else ""
+    return ('<section class="card %s"><div class="card-h"><div><div class="card-t" data-ar="%s" data-en="%s">%s</div>%s</div></div>%s%s</section>'
+            % (span, e(ar_t), e(en_t), e(ar_t), sub, inner, SRC))
+
+
+def chart_block(i, span, ar_t, en_t, ar_s, en_s, page="index"):
+    ch = CHARTS.get(page, {}).get("charts", [])
+    svg = ch[i] if i < len(ch) else ""
+    if not svg:
+        return ""
+    return ('<section class="card %s"><div class="card-h"><div><div class="card-t" data-ar="%s" data-en="%s">%s</div>'
+            '<div class="card-s" data-ar="%s" data-en="%s">%s</div></div></div>%s'
+            '<div class="scrollhint" data-ar="اسحب الشارت جانبًا" data-en="swipe the chart sideways">اسحب الشارت جانبًا</div></section>'
+            % (span, e(ar_t), e(en_t), e(ar_t), e(ar_s), e(en_s), e(ar_s), svg))
+
+
+def table(headers, body_id):
+    def cls(h):
+        c = "num" if h[2] else ""
+        if len(h) > 3 and h[3]:
+            c = (c + " opt").strip()
+        return c
+    th = "".join('<th class="%s" data-ar="%s" data-en="%s">%s</th>'
+                 % (cls(h), e(h[0]), e(h[1]), e(h[0])) for h in headers)
+    return '<div class="tablewrap"><table class="data"><thead><tr>%s</tr></thead><tbody id="%s"></tbody></table></div>' % (th, body_id)
+
+
+def pct_change(a, b):
+    return (a / b - 1) if b else None
+
+
+first, last = HIST[0], HIST[-1]
+chg = {k: pct_change(last[k], first[k]) for k in ("g21", "oz", "usd")}
+PAGES_HTML = {}
+
+# ---------- 1 overview
+body = band(1, "الدهب والدولار في مصر", "Egypt gold & the dollar",
+            "130 نهاية شهر · من مارس 2016 إلى 7 ديسمبر 2026 · أسعار مباشرة",
+            "130 month-ends · March 2016 to 7 December 2026 · live prices")
+body += '<main class="grid"><div class="row5">'
+body += kpi("دهب 21", "Gold 21K", "g21", "ج/جم", "أقل سعر بيع متاح اليوم", "cheapest ask today", "gold")
+body += kpi("دهب 24", "Gold 24K", "g24", "ج/جم", "السعر الخام بدون مصنعية", "no making charge")
+body += kpi("جنيه دهب", "Gold pound", "gpound", "ج", "٨ جرام من عيار ٢١", "8 grams of 21K")
+body += kpi("المعادل العالمي", "World equivalent", "world21", "ج/جم", "سعر العالم محوّل للجنيه", "world price in pounds")
+body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "البنك المركزي، لا السوق الموازي", "official benchmark", "emerald")
+body += '</div>'
+body += chart_block(0, "s8", "الدهب 21 بالجنيه مقابل الدولار", "Gold 21K in EGP against USD/EGP",
+                    "130 نهاية شهر من مارس 2016 إلى ديسمبر 2026", "130 month-end closes, March 2016 to December 2026")
+body += card("الفرق عن سعر العالم", "Premium over world parity", "الدهب المحلي مقابل سعر العالم بالجنيه",
+             "local gold against the world price in pounds",
+             '<div class="kpi-value gold" style="font-size:34px;margin-top:10px"><span data-live="premium">—</span></div>'
+             '<div class="note" data-ar-html="السعر المحلي <b><span data-live=&quot;g21&quot;>—</span></b> مقابل <b><span data-live=&quot;world21&quot;>—</span></b> ج/جم لسعر العالم. الفرق هو اللي بتدفعه فوق سعر المعدن." '
+             'data-en-html="Local <b><span data-live=&quot;g21&quot;>—</span></b> against a world parity of <b><span data-live=&quot;world21&quot;>—</span></b> EGP per gram. The gap is what you pay above the metal.">'
+             'السعر المحلي مقابل سعر العالم.</div>', "s4")
+body += chart_block(1, "s12", "السعر المحلي مقابل تعادل الدولار", "Local price against dollar parity",
+                    "نفس اللحظة، نفس المصدر", "same feed, same moment")
+body += '</main>'
+PAGES_HTML["index"] = body
+
+# ---------- 2 performance
+body = band(2, "الأداء", "Performance", "من مارس 2016 إلى 7 ديسمبر 2026", "March 2016 to 7 December 2026", "performance")
+body += '<main class="grid"><div class="row4">'
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالجنيه" data-en="Gold in pounds">الدهب بالجنيه</div>'
+         '<div class="kpi-value gold">%+.0f%%</div><div class="kpi-foot" data-ar="منذ مارس 2016" data-en="since March 2016">منذ مارس 2016</div></div>' % (chg["g21"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالدولار" data-en="Gold in dollars">الدهب بالدولار</div>'
+         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="الأونصة بالدولار" data-en="per ounce">الأونصة بالدولار</div></div>' % (chg["oz"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدولار" data-en="The dollar">الدولار</div>'
+         '<div class="kpi-value emerald">%+.0f%%</div><div class="kpi-foot" data-ar="دولار/جنيه" data-en="USD / EGP">دولار/جنيه</div></div>' % (chg["usd"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الجنيه" data-en="The pound">الجنيه</div>'
+         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="قيمة الجنيه مقابل الدولار" data-en="pound against the dollar">قيمة الجنيه</div></div>'
+         % (-(chg["usd"] / (1 + chg["usd"])) * 100))
+body += '</div>'
+body += chart_block(0, "s12", "المؤشر: مارس 2016 = 100", "Index, March 2016 = 100",
+                    "الدهب بالجنيه، الدهب بالدولار، والدولار", "gold in pounds, gold in dollars, the dollar", "performance")
+body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="قارن بين تاريخين" data-en="Compare two dates">قارن بين تاريخين</div>'
+         '<div class="card-s" data-ar="عيار 21 · يومي لآخر ٣٠ يوم، وقبل كده نهاية شهر" data-en="21K · daily for the last 30 days, month-end before that">عيار 21، من نهايات الشهور المسجلة</div></div></div>'
+         '<div class="calc"><div><label data-ar="من تاريخ" data-en="from">من تاريخ</label><input id="r-from" type="date" min="%s" max="%s" value="%s"></div>'
+         '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
+         '<div class="out"><div><span data-ar="التغير" data-en="change">التغير</span><b id="r-pct">—</b></div>'
+         '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="r-abs">—</b></div>'
+         '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="r-verdict" class="verdict">—</b></div></div>'
+         '<div class="note" id="r-res" data-ar="دليلَك بيوفر آخر ٣٠ يوم يوم بيوم، فالتواريخ جوّه الفترة دي بتتحسب يومي. قبل كده بنستخدم نهايات الشهور (١٣٠ نقطة من مارس ٢٠١٦)، والتاريخ اللي تحت النتيجة بيقول أي دقة استخدمناها." '
+         'data-en="Daleelak gives the last 30 days day by day, so dates inside that window are daily. Before it we use month-end closes (130 points since March 2016), and the line under the result says which resolution was used.">'
+         'الدقة بتتغير حسب التاريخ.</div>'
+         '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="آخر ٣٠ يوم" data-en="Last 30 days">آخر ٣٠ يوم</div>'
+         '<div class="card-s" data-ar="يومي، من سلسلة دليلَك الحية" data-en="daily, from the live Daleelak series">يومي، من سلسلة دليلَك الحية</div></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="من" data-en="from">من</span><b id="d-from" style="font-size:15px">—</b></div>'
+         '<div><span data-ar="إلى" data-en="to">إلى</span><b id="d-to" style="font-size:15px">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="التغير" data-en="change">التغير</span><b id="d-pct">—</b></div>'
+         '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="d-abs">—</b></div></div>'
+         '<div class="note" data-ar="دي أعلى دقة عندنا: ٣٠ يوم بس، وهي الفترة الوحيدة اللي بنقدر نحسبها يوم بيوم من المصدر." '
+         'data-en="This is the finest resolution we have: 30 days, the only window the source gives us day by day.">'
+         'دي أعلى دقة عندنا: ٣٠ يوم بس.</div>'
+         '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
+         '<span data-live="asOf">—</span><span>·</span>'
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+body += '</main>'
+PAGES_HTML["performance"] = body
+
+# ---------- 3 decision
+body = band(3, "القرار", "Decision", "دهب بالجنيه ولا دولار", "gold in pounds or dollars", "decision")
+body += '<main class="grid"><div class="row4">'
+body += kpi("الفرق عن العالم", "Premium", "premium", "", "استرشادي", "indicative", "gold")
+body += kpi("دهب 21", "Gold 21K", "g21", "ج/جم", "أقل سعر بيع", "cheapest ask")
+body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "المركزي", "official")
+body += kpi("المعادل العالمي", "World parity", "world21", "ج/جم", "سعر العالم", "world price")
+body += '</div>'
+body += chart_block(0, "s12", "الفرق عن تعادل الدولار منذ مارس 2024", "The premium against dollar parity since March 2024",
+                    "نهايات الشهور", "month-end closes", "decision")
+body += card("كيف تقرأ الفرق", "How to read the gap", "", "",
+             '<div class="note" data-ar="لما الفرق يبقى عالي، الدهب المحلي غالي عن سعر المعدن العالمي، ولما يبقى قريب من الصفر السعر أقرب للمعدن. الفرق مش ربح ولا خسارة، هو تكلفة الدخول والخروج من السوق المحلي." '
+             'data-en="A wide premium means local gold is expensive against the metal; near zero means it trades close to the metal. It is not profit or loss, it is the cost of entering and leaving the local market.">'
+             'لما الفرق يبقى عالي، الدهب المحلي غالي عن سعر المعدن العالمي.</div>')
+body += '</main>'
+PAGES_HTML["decision"] = body
+
+# ---------- 4 pound
+body = band(4, "الجنيه", "The pound", "الدولار مقابل الجنيه", "the dollar against the pound", "pound")
+body += '<main class="grid"><div class="row4">'
+body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "المركزي", "official", "emerald")
+body += kpi("شراء البنك", "Bank buy", "usdSell", "", "سعر الشراء", "bank buys at")
+body += kpi("أقل سعر بيع", "Lowest ask", "lowAsk", "", "أرخص بنك", "cheapest counter")
+body += kpi("أعلى سعر شراء", "Highest bid", "highBid", "", "أغلى بنك", "best counter")
+body += '</div>'
+body += chart_block(0, "s12", "الدولار مقابل الجنيه", "The dollar against the pound",
+                    "نهايات الشهور من مارس 2016", "month-end closes since March 2016", "pound")
+body += '</main>'
+PAGES_HTML["pound"] = body
+
+# ---------- 5 karats + calculators
+body = band(5, "العيارات والحجم", "Karats and sizes", "الأربع عيارات، وجنيه الدهب، وحاسبة التكلفة",
+            "the four karats, the gold pound, and the cost calculator")
+body += '<main class="grid"><div class="row4">'
+body += kpi("عيار 24", "24 karat", "g24", "ج/جم", "السعر الخام", "fine gold", "gold")
+body += kpi("عيار 21", "21 karat", "g21", "ج/جم", "الأكثر تداولًا", "most traded")
+body += kpi("عيار 18", "18 karat", "g18", "ج/جم", "من المصدر مباشرة", "straight from the feed")
+body += kpi("جنيه دهب", "Gold pound", "gpound", "ج", "٨ جرام عيار ٢١", "8 g of 21K")
+body += '</div>'
+body += card("حاسبة الدهب", "Gold calculator", "الجرامات والعيار، والتكلفة بأقل سعر بيع", "grams and karat, priced at the cheapest ask",
+             '<div class="calc">'
+             '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-grams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
+             '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
+             '<div><label data-ar="العملة" data-en="currency">العملة</label><input value="جنيه مصري" disabled></div>'
+             '</div><div class="out">'
+             '<div><span data-ar="تكلفة الشراء" data-en="cost to buy">تكلفة الشراء</span><b id="c-cost">—</b></div>'
+             '<div><span data-ar="سعر إعادة البيع" data-en="sell back">سعر إعادة البيع</span><b id="c-sell">—</b></div>'
+             '<div><span data-ar="الفرق" data-en="the spread">الفرق</span><b data-live="sellerGap">—</b></div>'
+             '</div><div class="note" data-ar="الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء، بنفس اللحظة. المصنعية والدمغة مش محسوبين. الأرقام استرشادية." '
+             'data-en="Buying at the cheapest ask, selling at the best bid, same moment. Making charges and hallmark fees are not included. Indicative.">'
+             'الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء. المصنعية مش محسوبة.</div>', "s6")
+body += card("فاحص المصنعية", "Making-charge checker", "السعر اللي قاله المحل ناقص قيمة المعدن", "the quoted price minus the metal value",
+             '<div class="calc">'
+             '<div><label data-ar="السعر المطلوب" data-en="quoted price">السعر المطلوب</label><input id="c-quote" type="number" inputmode="decimal" value="65000" min="0" step="50"></div>'
+             '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-mgrams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
+             '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-mkarat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
+             '</div><div class="out">'
+             '<div><span data-ar="قيمة المعدن" data-en="metal value">قيمة المعدن</span><b id="c-metal">—</b></div>'
+             '<div><span data-ar="المصنعية" data-en="making charge">المصنعية</span><b id="c-charge">—</b></div>'
+             '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct">—</b></div>'
+             '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="c-verdict" class="verdict">—</b></div>'
+             '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام استرشادية." '
+             'data-en="Metal value = grams × the cheapest 21K ask × karat ÷ 21. VAT and hallmark fees are not separated. Indicative.">'
+             'قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة والدمغة مش مفصولة.</div>', "s6")
+body += card("المصنعية: إيه الطبيعي في مصر", "Making charge: what counts as normal in Egypt",
+             "الأرقام اللي التجار بيحسبوها، مش نسبة رسمية", "what traders were reported charging, not an official rate",
+             '<div class="note" style="font-size:12px;line-height:1.7">'
+             '<span data-ar-html="شعبة الذهب في اتحاد الغرف التجارية بتقول إن <b>مفيش نسبة ثابتة</b> للمصنعية، وإن كل قطعة ليها تكلفة. اللي اتنشر عن اللي التجار بياخدوه: <b>٤٪ إلى ٦٪</b> من سعر الجرام، وبعضهم <b>٧٪</b>، وحد أقصى اتكلموا عنه <b>١٠٪</b> (إيجي إن، ٢٠ مايو ٢٠٢٥). ومصدر تاني بيقول إن المصنعية في العادة <b>حوالي ١٠٪</b> من قيمة القطعة، وإن ضريبة القيمة المضافة ١٤٪ بتتحسب على المصنعية بس (الدستور، ٢٦ مايو ٢٠٢٥).">'
+             'مفيش نسبة ثابتة للمصنعية، والأرقام المنشورة بين ٤٪ و١٠٪.</span></div>'
+             '<table class="data" style="margin-top:10px"><thead><tr>'
+             '<th data-ar="النسبة من قيمة المعدن" data-en="share of metal value">النسبة من قيمة المعدن</th>'
+             '<th data-ar="التقييم" data-en="reading">التقييم</th></tr></thead><tbody>'
+             '<tr><td>أقل من ٤٪</td><td data-ar="منخفضة" data-en="low">منخفضة</td></tr>'
+             '<tr><td>٤٪ – ٧٪</td><td data-ar="معتادة" data-en="typical">معتادة</td></tr>'
+             '<tr><td>٧٪ – ١٠٪</td><td data-ar="أعلى من المعتاد" data-en="above typical">أعلى من المعتاد</td></tr>'
+             '<tr><td data-ar="أكتر من ١٠٪" data-en="over 10%">أكتر من ١٠٪</td><td data-ar="مرتفعة" data-en="high">مرتفعة</td></tr>'
+             '</tbody></table>'
+             '<div class="note" data-ar="التقييم ده مقارنة بالأرقام المنشورة، مش حكم على محل معين. النسبة هنا من قيمة المعدن عند أقل سعر بيع، والمصادر بتحسبها ساعات من قيمة القطعة الكاملة، فالفرق بيبان." '
+             'data-en="This reading compares against published figures, not a judgment on any shop. The share here is of the metal value at the cheapest ask; sources sometimes quote it against the whole piece, so the two are not identical.">'
+             'التقييم مقارنة بالأرقام المنشورة، مش حكم على محل معين.</div>'
+             '<div class="src"><a href="https://www.egyin.com/article/44432/" rel="noopener">إيجي إن · ٢٠ مايو ٢٠٢٥</a>'
+             '<a href="https://www.dostor.org/5084049" rel="noopener">الدستور · ٢٦ مايو ٢٠٢٥</a></div>')
+body += '</main>'
+PAGES_HTML["karats"] = body
+
+# ---------- 6 retailers
+body = band(6, "المحلات", "Retailers", "أسعار البيع والشراء عند المحلات", "what the shops pay and charge")
+body += '<main class="grid"><div class="row4">'
+body += kpi("أقل سعر بيع", "Cheapest ask", "sellerAsk", "ج/جم", "أرخص محل", "cheapest shop", "gold")
+body += kpi("أعلى سعر شراء", "Best bid", "sellerBid", "ج/جم", "أعلى سعر", "best price")
+body += kpi("الفرق", "The gap", "sellerGap", "ج/جم", "تكلفة الشراء والبيع", "round trip")
+body += kpi("عدد المحلات", "Shops", "sellerCount", "", "في المصدر", "in the feed")
+body += '</div>'
+body += card("أسعار المحلات الآن", "Shop prices now", "الشراء هو اللي بتقبضه، والبيع هو اللي بتدفعه", "buy is what you get, sell is what you pay",
+             table([("المحل", "Shop", 0, 0), ("شراء", "Buy", 1, 0), ("بيع", "Sell", 1, 0), ("الفرق", "Gap", 1, 1)], "seller-rows"), "s12")
+body += '</main>'
+PAGES_HTML["retailers"] = body
+
+# ---------- 7 banks + dollar calculator
+body = band(7, "الدولار في البنوك", "The dollar at the banks", "كل بنك، وأرخص وأغلى سعر", "every counter, cheapest and dearest")
+body += '<main class="grid"><div class="row4">'
+body += kpi("عدد البنوك", "Counters", "bankCount", "", "في المصدر", "in the feed")
+body += kpi("أقل سعر بيع", "Lowest ask", "lowAsk", "", "أرخص بنك", "cheapest", "gold")
+body += kpi("أعلى سعر شراء", "Highest bid", "highBid", "", "أغلى بنك", "best")
+body += kpi("الفرق", "The gap", "bankGap", "", "على كل دولار", "per dollar")
+body += '</div>'
+body += card("أسعار البنوك الآن", "Bank rates now", "مرتبة من أرخص سعر بيع", "sorted by the lowest ask",
+             table([("#", "#", 1, 1), ("البنك", "Bank", 0, 0), ("شراء", "Buy", 1, 0), ("بيع", "Sell", 1, 0), ("الفرق", "Gap", 1, 1)], "bank-rows"), "s8")
+body += card("حاسبة الدولار", "Dollar calculator", "الفرق بين أرخص وأغلى بنك", "the gap between the cheapest and dearest counter",
+             '<div class="calc" style="grid-template-columns:1fr"><div><label data-ar="عدد الدولارات" data-en="dollars">عدد الدولارات</label>'
+             '<input id="c-dollars" type="number" inputmode="decimal" value="1000" min="0" step="100"></div></div>'
+             '<div class="out" style="grid-template-columns:1fr">'
+             '<div><span data-ar="بأرخص بنك" data-en="at the cheapest">بأرخص بنك</span><b id="c-best">—</b></div>'
+             '<div><span data-ar="بأغلى بنك" data-en="at the dearest">بأغلى بنك</span><b id="c-worst">—</b></div>'
+             '<div><span data-ar="الفرق" data-en="the difference">الفرق</span><b id="c-diff">—</b></div></div>'
+             '<div class="note" data-ar="الدولارات × سعر البيع. الأرقام استرشادية." data-en="Dollars × the ask. Indicative.">الدولارات × سعر البيع.</div>', "s4")
+body += '</main>'
+PAGES_HTML["banks"] = body
+
+
+# ---------- 8 calculator ----------
+body = band(8, "الحاسبة", "Calculator", "اشتريت امتى وبعت امتى، والمصنعية اللي دفعتـها",
+            "the buy date, the sell date, and the making charge you paid")
+body += '<main class="grid">'
+body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="الشراء والبيع" data-en="Buy and sell">الشراء والبيع</div>'
+         '<div class="card-s" data-ar="الأسعار بتتملى من تاريخنا، ويمكن تعدّلها" data-en="prices fill from our history and you can change them">الأسعار بتتملى من تاريخنا، ويمكن تعدّلها</div></div></div>'
+         '<div class="calc"><div><label data-ar="تاريخ الشراء" data-en="bought on">تاريخ الشراء</label><input id="sb-buy-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d']) + ''
+         '<div><label data-ar="سعر الشراء للجرام" data-en="paid per gram">سعر الشراء للجرام</label><input id="sb-buy-price" type="number" inputmode="decimal" min="0" step="1"></div>'
+         '<div><label data-ar="تاريخ البيع" data-en="sold on">تاريخ البيع</label><input id="sb-sell-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) + ''
+         '<div><label data-ar="سعر البيع للجرام" data-en="sold per gram">سعر البيع للجرام</label><input id="sb-sell-price" type="number" inputmode="decimal" min="0" step="1"></div>'
+         '<div><label data-ar="الوزن بالجرام" data-en="weight, grams">الوزن بالجرام</label><input id="sb-grams" type="number" inputmode="decimal" min="0" step="0.5" value="10"></div>'
+         '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="sb-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
+         '</div>'
+         '<div class="note" data-ar="سعر الشراء هو اللي دفعته فعلًا للجرام (شامل المصنعية)، وسعر البيع هو اللي هتقبضه. سعر المعدن بنحسبه من تاريخنا لنفس الشهر والعيار." '
+         'data-en="The buy price is what you actually paid per gram, making charge included; the sell price is what you get. The metal price comes from our history for that month and karat.">'
+         'سعر الشراء هو اللي دفعته فعلًا للجرام، شامل المصنعية.</div>'
+         '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="النتيجة" data-en="The result">النتيجة</div>'
+         '<div class="card-s" data-ar="ربح أو خسارة، والمصنعية مفصولة" data-en="profit or loss, with the making charge separated">ربح أو خسارة، والمصنعية مفصولة</div></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء" data-en="metal value when bought">قيمة المعدن وقت الشراء</span><b id="sb-metal-buy">—</b></div>'
+         '<div><span data-ar="اللي دفعته" data-en="what you paid">اللي دفعته</span><b id="sb-paid">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية" data-en="making charge">المصنعية</span><b id="sb-mc">—</b></div>'
+         '<div><span data-ar="نسبتها من المعدن" data-en="share of metal">نسبتها من المعدن</span><b id="sb-mcpct">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت البيع" data-en="metal value when sold">قيمة المعدن وقت البيع</span><b id="sb-metal-sell">—</b></div>'
+         '<div><span data-ar="اللي قبضته" data-en="what you got">اللي قبضته</span><b id="sb-got">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة" data-en="profit or loss">الربح أو الخسارة</span><b id="sb-profit">—</b></div>'
+         '<div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr"><div><span data-ar="الحكم على المصنعية" data-en="making-charge reading">الحكم على المصنعية</span><b id="sb-verdict" class="verdict">—</b></div></div>'
+         '<div class="note" data-ar="الربح محسوب على السعرين اللي كتبتهم، فالمصنعية اللي دفعتها وقت الشراء داخلة في الحساب. الضريبة والدمغة مش مفصولة، والمقارنة بين الشهرين بالسعر اللي كتبته مش بسعر السوق." '
+         'data-en="Profit is computed from the two prices you entered, so the making charge you paid is already inside it. VAT and hallmark fees are not separated, and the comparison uses your prices, not the market.">'
+         'المصنعية اللي دفعتها وقت الشراء داخلة في الحساب.</div></section>')
+body += card("إزاي بنحسب", "How we compute", "الخطوات بالأرقام، بدون تقريب مخفي", "the steps, with nothing hidden",
+             '<div class="note" style="font-size:12px;line-height:1.8" data-ar-html="قيمة المعدن = سعر عيار ٢١ في نهاية الشهر × العيار ÷ ٢١ × الجرامات. المصنعية = (سعر الشراء − سعر المعدن للجرام) × الجرامات. الربح = (سعر البيع − سعر الشراء) × الجرامات. كل الأسعار بالجنيه المصري، والتاريخ شهرية، فالسعر بيمثل نهاية الشهر." '
+             'data-en-html="Metal value = the 21K month-end price × karat ÷ 21 × grams. Making charge = (buy price − metal price per gram) × grams. Profit = (sell price − buy price) × grams. All figures in EGP, history is monthly, so each price stands for that month end.">'
+             'قيمة المعدن = سعر عيار ٢١ × العيار ÷ ٢١ × الجرامات.</div>')
+body += '</main>'
+PAGES_HTML["calculator"] = body
+
+TITLES = {
+    "index": ("الدهب والدولار في مصر", "أسعار الدهب والدولار في مصر الآن، مع تاريخ ١٣٠ شهر وتاريخ الأسعار."),
+    "performance": ("الأداء", "أداء الدهب بالجنيه وبالدولار والدولار نفسه منذ ٢٠١٦."),
+    "decision": ("القرار", "الدهب بالجنيه ولا الدولار: الفرق عن تعادل الدولار."),
+    "pound": ("الجنيه", "الدولار مقابل الجنيه وأسعار البنوك."),
+    "karats": ("العيارات والحجم", "أسعار العيارات وحاسبة الدهب وفاحص المصنعية."),
+    "retailers": ("المحلات", "أسعار البيع والشراء عند محلات الدهب."),
+    "banks": ("الدولار في البنوك", "أسعار الدولار في البنوك المصرية وحاسبة الفرق."),
+    "calculator": ("الحاسبة", "احسب ربح أو خسارة الدهب بين شهرين، والمصنعية اللي دفعتها."),
+}
+
+os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+for key, body in PAGES_HTML.items():
+    t = TITLES[key]
+    page = shell(key, t[0], t[0], t[1], t[1], body)
+    if key in ("performance", "calculator"):
+        page = page.replace("<script>window.SABIKA_SNAPSHOT",
+                            "<script>window.SABIKA_HISTORY = %s;</script>\n<script>window.SABIKA_SNAPSHOT"
+                            % json.dumps(HIST, ensure_ascii=False))
+    path = os.path.join(OUT, "index.html") if key == "index" else os.path.join(OUT, key + ".html")
+    open(path, "w").write(page)
+for f in ("app.js", "site.css"):
+    open(os.path.join(OUT, "assets", f), "w").write(open(os.path.join(ROOT, "assets", f)).read())
+open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
+_daily = os.path.join(ROOT, "src/daily.csv")
+if os.path.exists(_daily):
+    os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
+    open(os.path.join(OUT, "data", "daily.csv"), "w").write(open(_daily).read())
+nf_body = band(1, "الصفحة مش موجودة", "Page not found", "الرابط اللي فتحته مش موجود على الموقع", "that link is not on this site")
+nf_body += ('<main class="grid"><section class="card s12"><div class="card-t" data-ar="جرّب الصفحات التانية" data-en="Try one of these">جرّب الصفحات التانية</div>'
+            '<div class="note" style="margin-top:10px"><a href="/" style="color:var(--gold)" data-ar="الرئيسية" data-en="Overview">الرئيسية</a> · '
+            '<a href="/performance" style="color:var(--gold)" data-ar="الأداء" data-en="Performance">الأداء</a> · '
+            '<a href="/karats" style="color:var(--gold)" data-ar="العيارات" data-en="Karats">العيارات</a> · '
+            '<a href="/banks" style="color:var(--gold)" data-ar="البنوك" data-en="Banks">البنوك</a></div></section></main>')
+open(os.path.join(OUT, "404.html"), "w").write(shell("index", "الصفحة مش موجودة", "Page not found", "404", "404", nf_body))
+FAV = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0A0B0D"/><path d="M18 42h28M22 34h20M26 26h12" stroke="#E9B75C" stroke-width="5" stroke-linecap="round"/></svg>'
+open(os.path.join(OUT, "favicon.svg"), "w").write(FAV)
+print("built pages:", len(PAGES_HTML), "| bytes:", {k: len(v) for k, v in PAGES_HTML.items()})
