@@ -433,7 +433,7 @@ body += card("حاسبة الدولار", "Dollar calculator", "الفرق بي�
              '<div><span data-ar="بأرخص بنك" data-en="at the cheapest">بأرخص بنك</span><b id="c-best">—</b></div>'
              '<div><span data-ar="بأغلى بنك" data-en="at the dearest">بأغلى بنك</span><b id="c-worst">—</b></div>'
              '<div><span data-ar="الفرق" data-en="the difference">الفرق</span><b id="c-diff">—</b></div></div>'
-             '<div class="note" data-ar="بنضرب عدد الدولارات في سعر البنك. الفرق هو اللي بتوفريه لو رحت لأرخص بنك بدل أغلى بنك." data-en="Dollars times the counter rate. The difference is what you save going to the cheapest counter instead of the dearest.">بنضرب عدد الدولارات في سعر البنك.</div>', "s4")
+             '<div class="note" data-ar="بنضرب عدد الدولارات في سعر البيع عند البنك، يعني السعر اللي بتشتري بيه الدولار. الفرق هو اللي بتوفريه لو رحت لأرخص بنك بدل أغلى بنك." data-en="Dollars times the bank selling rate, the price you pay to buy dollars. The difference is what you save going to the cheapest counter instead of the dearest.">بنضرب عدد الدولارات في سعر البيع عند البنك، يعني السعر اللي بتشتري بيه الدولار. الفرق هو اللي بتوفريه لو رحت لأرخص بنك بدل أغلى بنك.</div>', "s4")
 body += '</main>'
 PAGES_HTML["banks"] = body
 

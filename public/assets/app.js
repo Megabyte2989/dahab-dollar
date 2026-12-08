@@ -83,6 +83,7 @@
     function maxBuy(list) { return list.length ? Math.max.apply(null, list.map(function (s) { return s.buy; })) : null; }
     var ask21 = minSell(sellers21), bid21 = maxBuy(sellers21);
     var lowAsk = minSell(banks), highBid = maxBuy(banks);
+    var highAsk = banks.length ? Math.max.apply(null, banks.map(function (s) { return s.sell; })) : null;
     var world = (g21.global && g21.global.value) || null;
     return {
       g21: ask21, g21bid: bid21, world21: world,
@@ -93,7 +94,7 @@
       usd: (usd.benchmark && usd.benchmark.sell) || (usd.global && usd.global.value) || null,
       usdSell: usd.benchmark ? usd.benchmark.buy : null,
       usdBench: usd.benchmark ? usd.benchmark.sell : null,
-      lowAsk: lowAsk, highBid: highBid,
+      lowAsk: lowAsk, highBid: highBid, highAsk: highAsk,
       bankGap: (lowAsk && highBid) ? highBid - lowAsk : null,
       bankCount: banks.length,
       sellerAsk: ask21, sellerBid: bid21,
@@ -244,10 +245,11 @@
     extraCalc();
     // dollar calculator
     var d = val("c-dollars");
-    if (!isNaN(d) && V.lowAsk && V.highBid) {
+    if (!isNaN(d) && V.lowAsk && V.highAsk) {
+      // both legs are the price you pay to buy dollars, so the comparison is like for like
       put("c-best", nf(d * V.lowAsk, 0));
-      put("c-worst", nf(d * V.highBid, 0));
-      put("c-diff", nf(d * (V.highBid - V.lowAsk), 0));
+      put("c-worst", nf(d * V.highAsk, 0));
+      put("c-diff", nf(d * (V.highAsk - V.lowAsk), 0));
     }
   }
 
@@ -532,13 +534,13 @@
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.addEventListener("click", function () { applyLang(b.dataset.lang); });
     });
-    document.querySelectorAll(".calc input,.calc select").forEach(function (el) {
-      el.addEventListener("input", calcAll);
-      el.addEventListener("change", calcAll);
-    });
     ["sb-buy-price", "sb-sell-price"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("input", function () { el.dataset.dirty = "1"; });
+    });
+    document.querySelectorAll(".calc input,.calc select").forEach(function (el) {
+      el.addEventListener("input", calcAll);
+      el.addEventListener("change", calcAll);
     });
     ["r-from", "r-to", "r-amount", "sb-buy-date", "sb-sell-date", "sb-karat", "am-amount", "am-cur", "am-karat", "am-mc", "bl-g", "bl-k", "bl-mc"].forEach(function (id) {
       var el = document.getElementById(id);
