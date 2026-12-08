@@ -332,6 +332,9 @@
     put("sb-profit", (profit > 0 ? "+" : "") + nf(profit, 0));
     put("sb-profitpct", pct(pp, 1));
     put("sb-verdict", mcVerdict(mcp));
+    put("sb-sentence", LANG === "ar"
+      ? "لو اشتريتي " + nf(g, g % 1 ? 1 : 0) + " جرام بـ " + nf(bp, 0) + " جنيه في الجرام وبعتيها بـ " + nf(sp, 0) + " جنيه، " + (profit >= 0 ? "كسبتي " : "خسرتي ") + nf(Math.abs(profit), 0) + " جنيه، يعني " + nf(Math.abs(pp) * 100, 1) + "% من اللي دفعتيها."
+      : "If you bought " + nf(g, g % 1 ? 1 : 0) + " grams at " + nf(bp, 0) + " EGP per gram and sold at " + nf(sp, 0) + ", you " + (profit >= 0 ? "made " : "lost ") + nf(Math.abs(profit), 0) + " EGP, about " + nf(Math.abs(pp) * 100, 1) + "% of what you paid.");
   }
 
   function dailyWindow() {
