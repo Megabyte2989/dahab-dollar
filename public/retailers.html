@@ -175,6 +175,10 @@ table.data th{font-size:var(--fs-xs)}
   .nav a{white-space:nowrap;flex:none}
   .topbar{gap:8px;margin-bottom:4px}
 }
+
+/* numbers with a sign must not be re-ordered by the RTL text direction */
+.kpi-value{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .out b[dir="ltr"]{text-align:left}
 </style>
 </head>
 <body>

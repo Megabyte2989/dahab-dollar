@@ -196,29 +196,29 @@ PAGES_HTML["index"] = body
 # ---------- 2 performance
 body = band(2, "الأداء", "Performance", "من مارس 2016 إلى 7 ديسمبر 2026", "March 2016 to 7 December 2026", "performance")
 body += '<main class="grid"><div class="row4">'
-body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالجنيه" data-en="Gold in pounds">الدهب بالجنيه</div>'
-         '<div class="kpi-value gold">%+.0f%%</div><div class="kpi-foot" data-ar="منذ مارس 2016" data-en="since March 2016">منذ مارس 2016</div></div>' % (chg["g21"] * 100))
-body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالدولار" data-en="Gold in dollars">الدهب بالدولار</div>'
-         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="الأونصة بالدولار" data-en="per ounce">الأونصة بالدولار</div></div>' % (chg["oz"] * 100))
-body += ('<div class="card tight"><div class="kpi-label" data-ar="الدولار" data-en="The dollar">الدولار</div>'
-         '<div class="kpi-value emerald">%+.0f%%</div><div class="kpi-foot" data-ar="دولار/جنيه" data-en="USD / EGP">دولار/جنيه</div></div>' % (chg["usd"] * 100))
-body += ('<div class="card tight"><div class="kpi-label" data-ar="الجنيه" data-en="The pound">الجنيه</div>'
-         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="قيمة الجنيه مقابل الدولار" data-en="pound against the dollar">قيمة الجنيه</div></div>'
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالجنيه غلا قد إيه؟" data-en="How much gold rose in pounds">الدهب بالجنيه غلا قد إيه؟</div>'
+         '<div class="kpi-value gold">%+.0f%%</div><div class="kpi-foot" data-ar="من مارس ٢٠١٦ لحد النهاردة" data-en="from March 2016 to today">من مارس ٢٠١٦ لحد النهاردة</div></div>' % (chg["g21"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالدولار غلا قد إيه؟" data-en="How much gold rose in dollars">الدهب بالدولار غلا قد إيه؟</div>'
+         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="الأونصة = ٣١.١ جرام، الوزن اللي العالم بيتعامل بيه" data-en="an ounce is 31.1 grams, the weight the world trades in">الأونصة = ٣١.١ جرام</div></div>' % (chg["oz"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الدولار غلا قد إيه؟" data-en="How much the dollar rose">الدولار غلا قد إيه؟</div>'
+         '<div class="kpi-value emerald">%+.0f%%</div><div class="kpi-foot" data-ar="سعر الدولار بالجنيه" data-en="the dollar in pounds">سعر الدولار بالجنيه</div></div>' % (chg["usd"] * 100))
+body += ('<div class="card tight"><div class="kpi-label" data-ar="الجنيه رخص قد إيه؟" data-en="How much the pound fell">الجنيه رخص قد إيه؟</div>'
+         '<div class="kpi-value">%+.0f%%</div><div class="kpi-foot" data-ar="قيمة الجنيه قدام الدولار" data-en="the pound against the dollar">قيمة الجنيه قدام الدولار</div></div>'
          % (-(chg["usd"] / (1 + chg["usd"])) * 100))
 body += '</div>'
-body += chart_block(0, "s12", "المؤشر: مارس 2016 = 100", "Index, March 2016 = 100",
+body += chart_block(0, "s12", "لو بدأنا بـ 100 جنيه في مارس ٢٠١٦، بقوا كام؟", "If you started with 100 in March 2016, what is it worth?",
                     "الدهب بالجنيه، الدهب بالدولار، والدولار", "gold in pounds, gold in dollars, the dollar", "performance")
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="قارن بين تاريخين" data-en="Compare two dates">قارن بين تاريخين</div>'
          '<div class="card-s" data-ar="عيار 21 · يومي لآخر ٣٠ يوم، وقبل كده نهاية شهر" data-en="21K · daily for the last 30 days, month-end before that">عيار 21، من نهايات الشهور المسجلة</div></div></div>'
          '<div class="calc"><div><label data-ar="من تاريخ" data-en="from">من تاريخ</label><input id="r-from" type="date" min="%s" max="%s" value="%s"></div>'
          '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div>'
-         '<div><label data-ar="لو كنت شاري بـ (جنيه)" data-en="if you had bought (EGP)">لو كنت شاري بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
-         '<div class="out"><div><span data-ar="التغير" data-en="change">التغير</span><b id="r-pct">—</b></div>'
-         '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="r-abs">—</b></div>'
-         '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="r-verdict" class="verdict">—</b></div></div>'
-         '<div class="out"><div><span data-ar="المبلغ في البداية (جنيه)" data-en="put in at the start (EGP)">المبلغ في البداية (جنيه)</span><b id="r-amt-start">—</b></div>'
-         '<div><span data-ar="بقى كام في الآخر (جنيه)" data-en="worth at the end (EGP)">بقى كام (جنيه)</span><b id="r-amt-end">—</b></div>'
-         '<div><span data-ar="الربح أو الخسارة (جنيه)" data-en="gain or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="r-amt-gain">—</b></div></div>'
+         '<div><label data-ar="لو كنت اشتريتي بـ (جنيه)" data-en="if you had bought with (EGP)">لو كنت اشتريتي بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
+         '<div class="out"><div><span data-ar="غلا قد إيه" data-en="how much it changed">غلا قد إيه</span><b id="r-pct" dir="ltr">—</b></div>'
+         '<div><span data-ar="الفرق في الجرام (جنيه)" data-en="change per gram (EGP)">الفرق في الجرام (جنيه)</span><b id="r-abs" dir="ltr">—</b></div>'
+         '<div><span data-ar="الخلاصة" data-en="in short">الخلاصة</span><b id="r-verdict" class="verdict">—</b></div></div>'
+         '<div class="out"><div><span data-ar="الفلوس اللي حطيتيها (جنيه)" data-en="the money you put in (EGP)">الفلوس اللي حطيتيها (جنيه)</span><b id="r-amt-start">—</b></div>'
+         '<div><span data-ar="بقت كام (جنيه)" data-en="what it is worth now (EGP)">بقت كام (جنيه)</span><b id="r-amt-end">—</b></div>'
+         '<div><span data-ar="الربح أو الخسارة (جنيه)" data-en="gain or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="r-amt-gain" dir="ltr">—</b></div></div>'
          '<div class="note" id="r-res" data-ar="دليلَك بيوفر آخر ٣٠ يوم يوم بيوم، فالتواريخ جوّه الفترة دي بتتحسب يومي. قبل كده بنستخدم نهايات الشهور (١٣٠ نقطة من مارس ٢٠١٦)، والتاريخ اللي تحت النتيجة بيقول أي دقة استخدمناها." '
          'data-en="Daleelak gives the last 30 days day by day, so dates inside that window are daily. Before it we use month-end closes (130 points since March 2016), and the line under the result says which resolution was used.">'
          'الدقة بتتغير حسب التاريخ.</div>'
@@ -228,8 +228,8 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="card-s" data-ar="يومي، من سلسلة دليلَك الحية" data-en="daily, from the live Daleelak series">يومي، من سلسلة دليلَك الحية</div></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="من" data-en="from">من</span><b id="d-from" style="font-size:15px">—</b></div>'
          '<div><span data-ar="إلى" data-en="to">إلى</span><b id="d-to" style="font-size:15px">—</b></div></div>'
-         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="التغير" data-en="change">التغير</span><b id="d-pct">—</b></div>'
-         '<div><span data-ar="بالجنيه للجرام" data-en="EGP per gram">بالجنيه للجرام</span><b id="d-abs">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="غلا قد إيه" data-en="how much it changed">غلا قد إيه</span><b id="d-pct" dir="ltr">—</b></div>'
+         '<div><span data-ar="الفرق في الجرام (جنيه)" data-en="change per gram (EGP)">الفرق في الجرام (جنيه)</span><b id="d-abs" dir="ltr">—</b></div></div>'
          '<div class="note" data-ar="دي أعلى دقة عندنا: ٣٠ يوم بس، وهي الفترة الوحيدة اللي بنقدر نحسبها يوم بيوم من المصدر." '
          'data-en="This is the finest resolution we have: 30 days, the only window the source gives us day by day.">'
          'دي أعلى دقة عندنا: ٣٠ يوم بس.</div>'
@@ -243,14 +243,14 @@ PAGES_HTML["performance"] = body
 body = band(3, "القرار", "Decision", "دهب بالجنيه ولا دولار", "gold in pounds or dollars", "decision")
 body += '<main class="grid"><div class="row4">'
 body += kpi("الدهب في مصر أغلى من العالم", "Dearer than the world", "premium", "", "الفرق عن سعر العالم", "against the world price", "gold")
-body += kpi("دهب 21", "Gold 21K", "g21", "ج/جم", "أقل سعر بيع", "cheapest ask")
-body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "المركزي", "official")
-body += kpi("المعادل العالمي", "World parity", "world21", "ج/جم", "سعر العالم", "world price")
+body += kpi("جرام دهب عيار ٢١", "Gram of 21K gold", "g21", "ج/جم", "أرخص سعر تدفعيه", "cheapest price you pay")
+body += kpi("سعر الدولار النهاردة", "Dollar rate today", "usd", "", "السعر الرسمي", "official rate")
+body += kpi("سعر الدهب في العالم بالجنيه", "World gold price in pounds", "world21", "ج/جم", "نفس الجرام بسعر العالم", "same gram, world price")
 body += '</div>'
-body += chart_block(0, "s12", "الفرق عن تعادل الدولار منذ مارس 2024", "The premium against dollar parity since March 2024",
+body += chart_block(0, "s12", "الدهب في مصر أغلى من العالم بكام؟ من مارس ٢٠٢٤", "How much dearer is Egyptian gold? since March 2024",
                     "نهايات الشهور", "month-end closes", "decision")
-body += card("كيف تقرأ الفرق", "How to read the gap", "", "",
-             '<div class="note" data-ar="لما الفرق يبقى عالي، الدهب المحلي غالي عن سعر المعدن العالمي، ولما يبقى قريب من الصفر السعر أقرب للمعدن. الفرق مش ربح ولا خسارة، هو تكلفة الدخول والخروج من السوق المحلي." '
+body += card("يعني إيه الفرق ده؟", "What does this gap mean?", "", "",
+             '<div class="note" data-ar="لما الفرق يبقى كبير، يبقى الدهب في مصر غالي عن سعره في العالم. ولما يبقى قريب من الصفر، يبقى سعره قريب من سعر المعدن نفسه. والفرق ده مش مكسب ولا خسارة، هو الفلوس اللي بتخسريها لو اشتريتي وبعتي في نفس اليوم." '
              'data-en="A wide premium means local gold is expensive against the metal; near zero means it trades close to the metal. It is not profit or loss, it is the cost of entering and leaving the local market.">'
              'لما الفرق يبقى عالي، الدهب المحلي غالي عن سعر المعدن العالمي.</div>')
 body += '</main>'
@@ -284,8 +284,8 @@ body += card("حاسبة الدهب", "Gold calculator", "الجرامات وا�
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
              '<div><label data-ar="العملة" data-en="currency">العملة</label><input value="جنيه مصري" disabled></div>'
              '</div><div class="note plain" id="c-sentence" data-live="c-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div><div class="out">'
-             '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost">—</b></div>'
-             '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell">—</b></div>'
+             '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost" dir="ltr">—</b></div>'
+             '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell" dir="ltr">—</b></div>'
              '<div><span data-ar="الفرق (جنيه)" data-en="the spread (EGP)">الفرق (جنيه)</span><b data-live="sellerGap">—</b></div>'
              '</div><div class="note" data-ar="الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء، بنفس اللحظة. المصنعية والدمغة مش محسوبين. الأرقام دي بتقرب لك السعر." '
              'data-en="Buying at the cheapest ask, selling at the best bid, same moment. Making charges and hallmark fees are not included. Indicative.">'
@@ -296,9 +296,9 @@ body += card("فاحص المصنعية", "Making-charge checker", "السعر �
              '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-mgrams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-mkarat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
              '</div><div class="note plain" id="c-mc-sentence" data-live="c-mc-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div><div class="out">'
-             '<div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="c-metal">—</b></div>'
-             '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge">—</b></div>'
-             '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct">—</b></div>'
+             '<div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="c-metal" dir="ltr">—</b></div>'
+             '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge" dir="ltr">—</b></div>'
+             '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct" dir="ltr">—</b></div>'
              '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="c-verdict" class="verdict">—</b></div>'
              '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام دي بتقرب لك السعر." '
              'data-en="Metal value = grams × the cheapest 21K ask × karat ÷ 21. VAT and hallmark fees are not separated. Indicative.">'
@@ -382,11 +382,11 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء (جنيه)" data-en="metal value when bought (EGP)">قيمة المعدن وقت الشراء (جنيه)</span><b id="sb-metal-buy">—</b></div>'
          '<div><span data-ar="اللي دفعته (جنيه)" data-en="what you paid (EGP)">اللي دفعته (جنيه)</span><b id="sb-paid">—</b></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="sb-mc">—</b></div>'
-         '<div><span data-ar="نسبتها من المعدن (٪)" data-en="share of metal (%)">نسبتها من المعدن (٪)</span><b id="sb-mcpct">—</b></div></div>'
+         '<div><span data-ar="نسبتها من المعدن (٪)" data-en="share of metal (%)">نسبتها من المعدن (٪)</span><b id="sb-mcpct" dir="ltr">—</b></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت البيع (جنيه)" data-en="metal value when sold (EGP)">قيمة المعدن وقت البيع (جنيه)</span><b id="sb-metal-sell">—</b></div>'
          '<div><span data-ar="اللي قبضته (جنيه)" data-en="what you got (EGP)">اللي قبضته (جنيه)</span><b id="sb-got">—</b></div></div>'
-         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة (جنيه)" data-en="profit or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="sb-profit">—</b></div>'
-         '<div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct">—</b></div></div>'
+         '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="الربح أو الخسارة (جنيه)" data-en="profit or loss (EGP)">الربح أو الخسارة (جنيه)</span><b id="sb-profit" dir="ltr">—</b></div>'
+         '<div><span data-ar="النسبة" data-en="percent">النسبة</span><b id="sb-profitpct" dir="ltr">—</b></div></div>'
          '<div class="out" style="grid-template-columns:1fr"><div><span data-ar="الحكم على المصنعية" data-en="making-charge reading">الحكم على المصنعية</span><b id="sb-verdict" class="verdict">—</b></div></div>'
          '<div class="note" data-ar="الربح محسوب على السعرين اللي كتبتهم، فالمصنعية اللي دفعتها وقت الشراء داخلة في الحساب. الضريبة والدمغة مش مفصولة، والمقارنة بين الشهرين بالسعر اللي كتبته مش بسعر السوق." '
          'data-en="Profit is computed from the two prices you entered, so the making charge you paid is already inside it. VAT and hallmark fees are not separated, and the comparison uses your prices, not the market.">'
