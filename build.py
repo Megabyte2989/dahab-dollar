@@ -138,9 +138,21 @@ def card(ar_t, en_t, ar_s, en_s, inner, span="s12"):
             % (span, e(ar_t), e(en_t), e(ar_t), sub, inner, SRC))
 
 
+import re as _re
+
+
+def _plain_ticks(svg):
+    """Axis ticks like 8k read as a number everyone knows: 8,000."""
+    def one(m):
+        v = float(m.group(1))
+        n = int(round(v * 1000))
+        return ">%s<" % format(n, ",d")
+    return _re.sub(r">(\d+(?:\.\d+)?)k<", one, svg)
+
+
 def chart_block(i, span, ar_t, en_t, ar_s, en_s, page="index"):
     ch = CHARTS.get(page, {}).get("charts", [])
-    svg = ch[i] if i < len(ch) else ""
+    svg = _plain_ticks(ch[i]) if i < len(ch) else ""
     if not svg:
         return ""
     return ('<section class="card %s"><div class="card-h"><div><div class="card-t" data-ar="%s" data-en="%s">%s</div>'
