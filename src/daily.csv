@@ -1,2 +1,2 @@
-date,g21_buy,g21_sell,g24_sell,g18_sell,gpound_sell,source_ts
-2026-12-08,5908.86,5940,6788.5,4971,47520,2026-12-08T12:00:30.418Z
+date,g21_buy,g21_sell,g24_sell,g18_sell,gpound_sell,source_ts,fetched_at
+2026-12-08,5896.64,5937.6,6785.03,4971,47520,2026-12-08T13:01:56.842Z,2026-12-08T13:35:45+00:00

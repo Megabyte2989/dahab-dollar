@@ -496,7 +496,21 @@ if BULL and BULL.get("rows"):
     parts.append('<div class="card-s" data-ar="زي ما نشرتها كل شركة في ' + upd + ' · الرقم الصغير هو فرق السعر عن قيمة المعدن" data-en="as published by each company on ' + upd + ' · the small figure is the gap over metal value">زي ما نشرتها كل شركة · وفرقها عن المعدن</div></div></div>')
     parts.append('<div class="tablewrap"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;font-weight:600;font-size:11.5px;color:#9a9a9a;padding:6px 8px">الشركة</th>' + th + '</tr></thead><tbody>' + "".join(trs) + '</tbody></table></div>')
     parts.append('<div class="note" data-ar="الأسعار زي ما نشرتها كل شركة على صفحتها في ' + upd + '، استرشادية ومش عرض بيع مننا، وأي شركة تطلب تتشال تتشال. النسبة تحت السعر = فرق سعر الشركة عن قيمة المعدن عندنا (سعر جرام ٢٤ × الوزن)." data-en="Prices as each company published them on its own page on ' + upd + '. Indicative, not an offer from us; any company that asks to be removed will be removed. The percentage under each price is the gap over our own metal value (24K gram price times the bar weight).">الأسعار زي ما نشرتها كل شركة، استرشادية.</div>')
-    parts.append('<div class="src"><a href="' + BULL["source_url"] + '" rel="noopener nofollow">' + BULL["source"] + '</a><span>·</span><span data-ar="مصدر الأسعار المنشورة" data-en="source of the published prices">مصدر الأسعار</span></div></section>')
+    pub = BULL.get("source_published_at") or ""
+    got = BULL.get("fetched_at") or ""
+    def cairo(s):
+        if not s:
+            return "—"
+        try:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            return datetime.fromisoformat(s).astimezone(ZoneInfo("Africa/Cairo")).strftime("%Y-%m-%d %H:%M")
+        except Exception:
+            return s.replace("T", " ")[:16]
+    pub_s, got_s = cairo(pub), cairo(got)
+    parts.append('<div class="src"><a href="' + BULL["source_url"] + '" rel="noopener nofollow">' + BULL["source"] + '</a><span>·</span>'
+                 '<span data-ar="نشرتها الشركات: ' + pub_s + ' · قرأناها: ' + got_s + ' (القاهرة)" data-en="published: ' + pub_s + ' · read: ' + got_s + ' (Cairo)">'
+                 'نشرتها الشركات: ' + pub_s + ' · قرأناها: ' + got_s + '</span></div></section>')
     PAGES_HTML["karats"] = PAGES_HTML["karats"].replace("</main>", "".join(parts) + "</main>")
 
 TITLES = {
