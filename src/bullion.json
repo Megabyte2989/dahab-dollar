@@ -14,7 +14,8 @@
  ],
  "rows": [
   {
-   "company": "بي تي سي BTC",
+   "company": "بي تي سي",
+   "brand": "BTC",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a8%d9%8a-%d8%aa%d9%8a-%d8%b3%d9%8a-btc/",
    "prices": {
     "1": {
@@ -68,7 +69,8 @@
    }
   },
   {
-   "company": "جولد ايرا Gold Era",
+   "company": "جولد ايرا",
+   "brand": "Gold Era",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%ac%d9%88%d9%84%d8%af-%d8%a7%d9%8a%d8%b1%d8%a7-gold-era/",
    "prices": {
     "0.25": {
@@ -131,6 +133,7 @@
   },
   {
    "company": "ديوان الذهب",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%af%d9%8a%d9%88%d8%a7%d9%86_%d8%a7%d9%84%d8%b0%d9%87%d8%a8/",
    "prices": {
     "0.25": {
@@ -180,7 +183,8 @@
    }
   },
   {
-   "company": "سويس جولد SWISS GOLD",
+   "company": "سويس جولد",
+   "brand": "SWISS GOLD",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d9%88%d9%8a%d8%b3-%d8%ac%d9%88%d9%84%d8%af-swiss-gold/",
    "prices": {
     "0.25": {
@@ -239,6 +243,7 @@
   },
   {
    "company": "سليمة جولد",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d9%84%d9%8a%d9%85%d8%a9-%d8%ac%d9%88%d9%84%d8%af/",
    "prices": {
     "1": {
@@ -285,6 +290,7 @@
   },
   {
    "company": "نجم الدين",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d9%86%d8%ac%d9%85-%d8%a7%d9%84%d8%af%d9%8a%d9%86/",
    "prices": {
     "0.10": {
@@ -350,7 +356,8 @@
    }
   },
   {
-   "company": "ام بي جولد MB GOLD",
+   "company": "ام بي جولد",
+   "brand": "MB GOLD",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%85-%d8%a8%d9%8a-%d8%ac%d9%88%d9%84%d8%af-mb-gold/",
    "prices": {
     "0.25": {
@@ -405,6 +412,7 @@
   },
   {
    "company": "الجلا جولد",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%84%d8%ac%d9%84%d8%a7-%d8%ac%d9%88%d9%84%d8%af/",
    "prices": {
     "0.25": {
@@ -471,6 +479,7 @@
   },
   {
    "company": "ماستر جولد",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d9%85%d8%a7%d8%b3%d8%aa%d8%b1-%d8%ac%d9%88%d9%84%d8%af/",
    "prices": {
     "1": {
@@ -505,6 +514,7 @@
   },
   {
    "company": "سام",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d8%a7%d9%85/",
    "prices": {
     "1": {
@@ -555,6 +565,7 @@
   },
   {
    "company": "الراعي جولد",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%84%d8%b1%d8%a7%d8%b9%d9%8a-%d8%ac%d9%88%d9%84%d8%af/",
    "prices": {
     "0.25": {
@@ -605,6 +616,7 @@
   },
   {
    "company": "ذهب الأجيال",
+   "brand": "",
    "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b0%d9%87%d8%a8-%d8%a7%d9%84%d8%a3%d8%ac%d9%8a%d8%a7%d9%84/",
    "prices": {
     "0.25": {

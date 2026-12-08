@@ -60,6 +60,9 @@ def main():
         if len(cells) < 2:
             continue
         name = clean(cells[0])
+        latin = " ".join(re.findall(r"[A-Za-z][A-Za-z0-9&.\-]*", name)).strip()
+        arabic = re.sub(r"[A-Za-z][A-Za-z0-9&.\-]*", "", name).strip(" .·-")
+        name = arabic or latin
         link = re.search(r'href="([^"]+)"', cells[0])
         if not name:
             continue
@@ -75,7 +78,7 @@ def main():
                 continue
             prices[sizes[i]] = {"sell": nums[-1], "buy": nums[0] if len(nums) > 1 else None}
         if prices:
-            rows.append({"company": name, "link": link.group(1) if link else URL, "prices": prices})
+            rows.append({"company": name, "brand": latin, "link": link.group(1) if link else URL, "prices": prices})
 
     if not rows:
         print("layout changed: no rows parsed", file=sys.stderr)

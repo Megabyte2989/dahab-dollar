@@ -485,8 +485,10 @@ if BULL and BULL.get("rows"):
                 colour = "#34C08A" if gap < 4 else ("#E9B75C" if gap < 8 else "#c96a6a")
                 extra = '<span style="display:block;font-size:10.5px;color:%s">%+.1f%%</span>' % (colour, gap)
             tds.append('<td style="padding:6px 8px;font-variant-numeric:tabular-nums">%s%s</td>' % (format(int(round(v)), ","), extra))
-        trs.append('<tr><td style="padding:6px 8px;white-space:nowrap;unicode-bidi:plaintext"><a href="%s" rel="noopener nofollow" style="color:var(--gold)">%s</a></td>%s</tr>'
-                   % (r["link"], e(r["company"]), "".join(tds)))
+        brand = r.get("brand") or ""
+        tag = ('<span dir="ltr" style="display:inline-block;margin-inline-start:6px;font-size:10.5px;color:#8d8d8d">%s</span>' % e(brand)) if brand else ""
+        trs.append('<tr><td style="padding:6px 8px;white-space:nowrap"><a href="%s" rel="noopener nofollow" style="color:var(--gold)">%s</a>%s</td>%s</tr>'
+                   % (r["link"], e(r["company"]), tag, "".join(tds)))
     upd = BULL["updated"]
     parts = []
     parts.append('<section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="أسعار السبائك عند الشركات" data-en="Bullion prices by company">أسعار السبائك عند الشركات</div>')
