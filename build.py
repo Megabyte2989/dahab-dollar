@@ -618,7 +618,26 @@ def a11y(h):
     # the skip link needs somewhere to land
     if '<main id="main"' not in h:
         h = h.replace('<main ', '<main id="main" ', 1)
+    h = wrap_tables(h)
     return h
+
+
+def wrap_tables(h):
+    """Any wide table gets its own scroll strip, so the card around it never scrolls."""
+    out, i, tag = [], 0, '<table class="data"'
+    while True:
+        m = h.find(tag, i)
+        if m < 0:
+            out.append(h[i:]); break
+        if h[max(0, m - 12):m].endswith('tablewrap">'):
+            out.append(h[i:m + len(tag)]); i = m + len(tag); continue
+        end = h.find('</table>', m)
+        if end < 0:
+            out.append(h[i:]); break
+        out.append(h[i:m]); out.append('<div class="tablewrap">')
+        out.append(h[m:end + 8]); out.append('</div>')
+        i = end + 8
+    return ''.join(out)
 
 
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
