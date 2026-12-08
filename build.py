@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Build the Sabika site from the approved dashboard design."""
+import datetime
 import json, os, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -57,7 +58,7 @@ def nav(active):
     return "".join(out)
 
 
-def shell(key, title_ar, title_en, desc_ar, desc_en, body):
+def shell(key, title_ar, title_en, desc_ar, desc_en, body, page_url=""):
     return """<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -68,6 +69,8 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body):
 <meta property="og:title" content="{ta} · {na}">
 <meta property="og:description" content="{da}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{cu}">
+<link rel="canonical" href="{cu}">
 <meta name="theme-color" content="#F6F2E9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -93,7 +96,7 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body):
 </body>
 </html>""".format(
         ta=e(title_ar), na=e(SITE["name_ar"]), ne=e(SITE["name_en"]), da=e(desc_ar),
-        ga=e(SITE["tag_ar"]), ge=e(SITE["tag_en"]), css=CSS, nav=nav(key), body=body,
+        ga=e(SITE["tag_ar"]), ge=e(SITE["tag_en"]), css=CSS, nav=nav(key), body=body, cu=page_url,
         snap=json.dumps(SNAP, ensure_ascii=False),
         fa_ar=e('أسعار الدهب والدولار من <a href="https://getdaleelak.com" rel="noopener">دليلَك · getdaleelak.com</a>. الأرقام استرشادية وليست نصيحة مالية.'),
         fa_en=e('Gold and dollar prices from <a href="https://getdaleelak.com" rel="noopener">Daleelak · getdaleelak.com</a>. Figures are indicative, not financial advice.'),
@@ -544,7 +547,10 @@ TITLES = {
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
 for key, body in PAGES_HTML.items():
     t = TITLES[key]
-    page = shell(key, t[0], t[0], t[1], t[1], body)
+    _slug = "" if key == "index" else "/" + key
+    _url = "https://dahab-dollar.vercel.app" + _slug
+    body = body.replace('<div class="card-t"', '<div class="card-t" role="heading" aria-level="2"')
+    page = shell(key, t[0], t[0], t[1], t[1], body, _url)
     if key in ("performance", "calculator"):
         page = page.replace("<script>window.SABIKA_SNAPSHOT",
                             "<script>window.SABIKA_HISTORY = %s;</script>\n<script>window.SABIKA_SNAPSHOT"
@@ -553,7 +559,14 @@ for key, body in PAGES_HTML.items():
     open(path, "w").write(page)
 for f in ("app.js", "site.css"):
     open(os.path.join(OUT, "assets", f), "w").write(open(os.path.join(ROOT, "assets", f)).read())
-open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
+_today = datetime.date.today().isoformat()
+_slugs = [""] + [k for k in PAGES_HTML if k != "index"]
+_sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for _s in _slugs:
+    _sm.append("  <url><loc>https://dahab-dollar.vercel.app/%s</loc><lastmod>%s</lastmod></url>" % (_s, _today))
+_sm.append("</urlset>")
+open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(_sm) + "\n")
+open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: https://dahab-dollar.vercel.app/sitemap.xml\n")
 _news = os.path.join(ROOT, "src/news.json")
 if os.path.exists(_news):
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
