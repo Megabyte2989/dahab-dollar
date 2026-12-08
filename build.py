@@ -129,7 +129,7 @@ SRC = ('<div class="src"><span data-ar="الأسعار من" data-en="Prices fro
        '<a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a>'
        '<span>·</span><span data-ar="آخر تحديث" data-en="as of">آخر تحديث</span> <span data-live="asOf">—</span>'
        '<span>·</span><span data-live="source">—</span>'
-       '<span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div>')
+       '<span>·</span><span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span><span aria-hidden="true">·</span><span data-ar="الأرقام دي بتقرب لك السعر، مش عرض بيع مننا" data-en="these figures are an estimate, not an offer to sell">الأرقام دي بتقرب لك السعر، مش عرض بيع مننا</span></div>')
 
 
 def card(ar_t, en_t, ar_s, en_s, inner, span="s12"):
@@ -223,7 +223,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          'data-en="Daleelak gives the last 30 days day by day, so dates inside that window are daily. Before it we use month-end closes (130 points since March 2016), and the line under the result says which resolution was used.">'
          'الدقة بتتغير حسب التاريخ.</div>'
          '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
-         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span><span aria-hidden="true">·</span><span data-ar="الأرقام دي بتقرب لك السعر، مش عرض بيع مننا" data-en="these figures are an estimate, not an offer to sell">الأرقام دي بتقرب لك السعر، مش عرض بيع مننا</span></div></section>')
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="آخر ٣٠ يوم" data-en="Last 30 days">آخر ٣٠ يوم</div>'
          '<div class="card-s" data-ar="يومي، من سلسلة دليلَك الحية" data-en="daily, from the live Daleelak series">يومي، من سلسلة دليلَك الحية</div></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="من" data-en="from">من</span><b id="d-from" style="font-size:15px">—</b></div>'
@@ -235,14 +235,14 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          'دي أعلى دقة عندنا: ٣٠ يوم بس.</div>'
          '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
          '<span data-live="asOf">—</span><span>·</span>'
-         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span><span aria-hidden="true">·</span><span data-ar="الأرقام دي بتقرب لك السعر، مش عرض بيع مننا" data-en="these figures are an estimate, not an offer to sell">الأرقام دي بتقرب لك السعر، مش عرض بيع مننا</span></div></section>')
 body += '</main>'
 PAGES_HTML["performance"] = body
 
 # ---------- 3 decision
 body = band(3, "القرار", "Decision", "دهب بالجنيه ولا دولار", "gold in pounds or dollars", "decision")
 body += '<main class="grid"><div class="row4">'
-body += kpi("الفرق عن العالم", "Premium", "premium", "", "استرشادي", "indicative", "gold")
+body += kpi("الدهب في مصر أغلى من العالم", "Dearer than the world", "premium", "", "الفرق عن سعر العالم", "against the world price", "gold")
 body += kpi("دهب 21", "Gold 21K", "g21", "ج/جم", "أقل سعر بيع", "cheapest ask")
 body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "المركزي", "official")
 body += kpi("المعادل العالمي", "World parity", "world21", "ج/جم", "سعر العالم", "world price")
@@ -287,7 +287,7 @@ body += card("حاسبة الدهب", "Gold calculator", "الجرامات وا�
              '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost">—</b></div>'
              '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell">—</b></div>'
              '<div><span data-ar="الفرق (جنيه)" data-en="the spread (EGP)">الفرق (جنيه)</span><b data-live="sellerGap">—</b></div>'
-             '</div><div class="note" data-ar="الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء، بنفس اللحظة. المصنعية والدمغة مش محسوبين. الأرقام استرشادية." '
+             '</div><div class="note" data-ar="الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء، بنفس اللحظة. المصنعية والدمغة مش محسوبين. الأرقام دي بتقرب لك السعر." '
              'data-en="Buying at the cheapest ask, selling at the best bid, same moment. Making charges and hallmark fees are not included. Indicative.">'
              'الشراء بأقل سعر بيع متاح، والبيع بأعلى سعر شراء. المصنعية مش محسوبة.</div>', "s6")
 body += card("فاحص المصنعية", "Making-charge checker", "السعر اللي قاله المحل ناقص قيمة المعدن", "the quoted price minus the metal value",
@@ -300,7 +300,7 @@ body += card("فاحص المصنعية", "Making-charge checker", "السعر �
              '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge">—</b></div>'
              '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct">—</b></div>'
              '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="c-verdict" class="verdict">—</b></div>'
-             '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام استرشادية." '
+             '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام دي بتقرب لك السعر." '
              'data-en="Metal value = grams × the cheapest 21K ask × karat ÷ 21. VAT and hallmark fees are not separated. Indicative.">'
              'قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة والدمغة مش مفصولة.</div>', "s6")
 body += card("المصنعية: إيه الطبيعي في مصر", "Making charge: what counts as normal in Egypt",
@@ -325,15 +325,15 @@ body += '</main>'
 PAGES_HTML["karats"] = body
 
 # ---------- 6 retailers
-body = band(6, "المحلات", "Retailers", "أسعار البيع والشراء عند المحلات", "what the shops pay and charge")
+body = band(6, "المحلات", "Retailers", "بتدفعي كام لو اشتريتي، وبتقبضي كام لو بعتي", "what you pay, and what you get back")
 body += '<main class="grid"><div class="row4">'
-body += kpi("أقل سعر بيع", "Cheapest ask", "sellerAsk", "ج/جم", "أرخص محل", "cheapest shop", "gold")
-body += kpi("أعلى سعر شراء", "Best bid", "sellerBid", "ج/جم", "أعلى سعر", "best price")
-body += kpi("الفرق", "The gap", "sellerGap", "ج/جم", "تكلفة الشراء والبيع", "round trip")
-body += kpi("عدد المحلات", "Shops", "sellerCount", "", "في المصدر", "in the feed")
+body += kpi("أرخص سعر تدفعيه", "Lowest price you pay", "sellerAsk", "ج/جم", "أرخص محل", "cheapest shop", "gold")
+body += kpi("أعلى سعر تقبضيه", "Best price you get", "sellerBid", "ج/جم", "أعلى سعر", "highest offer")
+body += kpi("الفرق بينهم", "The difference", "sellerGap", "ج/جم", "اللي بتخسريه لو اشتريتي وبعتي على طول", "what you lose buying and selling at once")
+body += kpi("عدد المحلات", "Shops compared", "sellerCount", "", "اللي بنقارنهم", "in the comparison")
 body += '</div>'
-body += card("أسعار المحلات الآن", "Shop prices now", "الشراء هو اللي بتقبضه، والبيع هو اللي بتدفعه", "buy is what you get, sell is what you pay",
-             table([("المحل", "Shop", 0, 0), ("شراء", "Buy", 1, 0), ("بيع", "Sell", 1, 0), ("الفرق", "Gap", 1, 1)], "seller-rows"), "s12")
+body += card("أسعار المحلات الآن", "Shop prices now", "أول عمود: المحل بيديك كام. تاني عمود: المحل بياخد منك كام", "first column: what the shop pays you. second: what it charges you",
+             table([("المحل", "Shop", 0, 0), ("المحل بيديك كام", "Shop pays you", 1, 0), ("المحل بياخد كام", "Shop charges you", 1, 0), ("الفرق", "Difference", 1, 1)], "seller-rows"), "s12")
 body += '</main>'
 PAGES_HTML["retailers"] = body
 
@@ -341,12 +341,12 @@ PAGES_HTML["retailers"] = body
 body = band(7, "الدولار في البنوك", "The dollar at the banks", "كل بنك، وأرخص وأغلى سعر", "every counter, cheapest and dearest")
 body += '<main class="grid"><div class="row4">'
 body += kpi("عدد البنوك", "Counters", "bankCount", "", "في المصدر", "in the feed")
-body += kpi("أقل سعر بيع", "Lowest ask", "lowAsk", "", "أرخص بنك", "cheapest", "gold")
-body += kpi("أعلى سعر شراء", "Highest bid", "highBid", "", "أغلى بنك", "best")
-body += kpi("الفرق", "The gap", "bankGap", "", "على كل دولار", "per dollar")
+body += kpi("أرخص سعر تشتري بيه الدولار", "Cheapest dollar to buy", "lowAsk", "", "أرخص بنك", "cheapest counter", "gold")
+body += kpi("أعلى سعر تبيع بيه الدولار", "Best price to sell a dollar", "highBid", "", "أغلى بنك", "best counter")
+body += kpi("الفرق بينهم", "The difference", "bankGap", "", "على كل دولار", "per dollar")
 body += '</div>'
-body += card("أسعار البنوك الآن", "Bank rates now", "مرتبة من أرخص سعر بيع", "sorted by the lowest ask",
-             table([("#", "#", 1, 1), ("البنك", "Bank", 0, 0), ("شراء", "Buy", 1, 0), ("بيع", "Sell", 1, 0), ("الفرق", "Gap", 1, 1)], "bank-rows"), "s8")
+body += card("أسعار البنوك الآن", "Bank rates now", "مرتبة من أرخص سعر تقدر تشتري بيه الدولار", "sorted by the cheapest dollar you can buy",
+             table([("#", "#", 1, 1), ("البنك", "Bank", 0, 0), ("البنك بيشتري منك", "Bank buys from you", 1, 0), ("البنك بيبيع لك", "Bank sells to you", 1, 0), ("الفرق", "Difference", 1, 1)], "bank-rows"), "s8")
 body += card("حاسبة الدولار", "Dollar calculator", "الفرق بين أرخص وأغلى بنك", "the gap between the cheapest and dearest counter",
              '<div class="calc" style="grid-template-columns:1fr"><div><label data-ar="عدد الدولارات" data-en="dollars">عدد الدولارات</label>'
              '<input id="c-dollars" type="number" inputmode="decimal" value="1000" min="0" step="100"></div></div>'
@@ -354,7 +354,7 @@ body += card("حاسبة الدولار", "Dollar calculator", "الفرق بي�
              '<div><span data-ar="بأرخص بنك" data-en="at the cheapest">بأرخص بنك</span><b id="c-best">—</b></div>'
              '<div><span data-ar="بأغلى بنك" data-en="at the dearest">بأغلى بنك</span><b id="c-worst">—</b></div>'
              '<div><span data-ar="الفرق" data-en="the difference">الفرق</span><b id="c-diff">—</b></div></div>'
-             '<div class="note" data-ar="الدولارات × سعر البيع. الأرقام استرشادية." data-en="Dollars × the ask. Indicative.">الدولارات × سعر البيع.</div>', "s4")
+             '<div class="note" data-ar="بنضرب عدد الدولارات في سعر البنك. الفرق هو اللي بتوفريه لو رحت لأرخص بنك بدل أغلى بنك." data-en="Dollars times the counter rate. The difference is what you save going to the cheapest counter instead of the dearest.">بنضرب عدد الدولارات في سعر البنك.</div>', "s4")
 body += '</main>'
 PAGES_HTML["banks"] = body
 
@@ -376,7 +376,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          'data-en="The buy price is what you actually paid per gram, making charge included; the sell price is what you get. The metal price comes from our history for that month and karat.">'
          'سعر الشراء هو اللي دفعته فعلًا للجرام، شامل المصنعية.</div>'
          '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
-         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+         '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span><span aria-hidden="true">·</span><span data-ar="الأرقام دي بتقرب لك السعر، مش عرض بيع مننا" data-en="these figures are an estimate, not an offer to sell">الأرقام دي بتقرب لك السعر، مش عرض بيع مننا</span></div></section>')
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="النتيجة" data-en="The result">النتيجة</div>'
          '<div class="card-s" data-ar="ربح أو خسارة، والمصنعية مفصولة" data-en="profit or loss, with the making charge separated">ربح أو خسارة، والمصنعية مفصولة</div></div></div>'
          '<div class="out" style="grid-template-columns:1fr 1fr"><div><span data-ar="قيمة المعدن وقت الشراء (جنيه)" data-en="metal value when bought (EGP)">قيمة المعدن وقت الشراء (جنيه)</span><b id="sb-metal-buy">—</b></div>'
@@ -416,7 +416,7 @@ body = ('<section class="card s6"><div class="card-h"><div><div class="card-t" d
         'data-en="Grams are computed from the current metal price for the karat you picked. If you pick a making charge, we divide by the price after it. VAT (14% on the agreed average making charge) and the hallmark fee are not included here; see the making-charge card below. A gold pound is 8 grams of 21K.">'
         'الجرامات على سعر المعدن، من غير ضريبة ولا دمغة.</div>'
         '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
-        '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span></div></section>')
+        '<span data-ar="استرشادي، ليس نصيحة مالية" data-en="indicative, not financial advice">استرشادي، ليس نصيحة مالية</span><span aria-hidden="true">·</span><span data-ar="الأرقام دي بتقرب لك السعر، مش عرض بيع مننا" data-en="these figures are an estimate, not an offer to sell">الأرقام دي بتقرب لك السعر، مش عرض بيع مننا</span></div></section>')
 
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="السبائك بأوزانها" data-en="Bullion by weight">السبائك بأوزانها</div>'
         '<div class="card-s" data-ar="قيمة المعدن للسبيكة، بمصنعية تفترضها انت" data-en="the metal value of a bar, with a making charge you choose">قيمة المعدن للسبيكة</div></div></div>'
