@@ -258,12 +258,12 @@ body += '</main>'
 PAGES_HTML["decision"] = body
 
 # ---------- 4 pound
-body = band(4, "الجنيه", "The pound", "الدولار مقابل الجنيه", "the dollar against the pound", "pound")
+body = band(4, "الجنيه", "The pound", "الدولار بكام جنيه النهاردة، وكل بنك بيسعّر إزاي", "what a dollar costs today, counter by counter", "pound")
 body += '<main class="grid"><div class="row4">'
-body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "المركزي", "official", "emerald")
-body += kpi("شراء البنك", "Bank buy", "usdSell", "", "سعر الشراء", "bank buys at")
-body += kpi("أقل سعر بيع", "Lowest ask", "lowAsk", "", "أرخص بنك", "cheapest counter")
-body += kpi("أعلى سعر شراء", "Highest bid", "highBid", "", "أغلى بنك", "best counter")
+body += kpi("سعر الدولار النهاردة", "Dollar rate today", "usd", "", "السعر الرسمي من البنك المركزي", "the official central bank rate", "emerald")
+body += kpi("البنك بيبيع لك الدولار بكام؟", "What a bank charges you", "usdSell", "", "السعر اللي بتدفعيه", "the price you pay")
+body += kpi("أرخص سعر تشتري بيه الدولار", "Cheapest dollar to buy", "lowAsk", "", "أرخص بنك", "cheapest counter")
+body += kpi("أعلى سعر تبيع بيه الدولار", "Best price to sell a dollar", "highBid", "", "أغلى بنك", "best counter")
 body += '</div>'
 body += chart_block(0, "s12", "الدولار مقابل الجنيه", "The dollar against the pound",
                     "نهايات الشهور من مارس 2016", "month-end closes since March 2016", "pound")
