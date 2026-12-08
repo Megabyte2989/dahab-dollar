@@ -428,7 +428,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
         '<div class="out"><div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="bl-metal">—</b></div>'
         '<div><span data-ar="بعد المصنعية" data-en="with making charge">بعد المصنعية</span><b id="bl-total">—</b></div>'
         '<div><span data-ar="سعر الجرام" data-en="per gram">سعر الجرام</span><b id="bl-ppu">—</b></div></div>'
-        '<div class="note" data-ar="دي قيمة المعدن من سعر الجرام اللي عندنا، مش سعر شركة معينة. أسعار الشركات (بي تي سي، جولد ايرا، سليمة وغيرهم) عند سبايك مصر، والرابط تحت." '
+        '<div class="note" data-ar="القيمة دي محسوبة من سعر الجرام اللي عندنا، مش من سعر شركة معيّنة. أسعار الشركات نفسها موجودة عند سبايك مصر، والرابط تحت." '
         'data-en="This is the metal value from our own per-gram price, not any one the price of any single company. Company prices (BTC, Gold Era, Salima and others) are published by Sabayek Egypt, linked below.">'
         'دي قيمة المعدن، مش سعر شركة.</div>'
         '<div class="src"><a href="https://getdaleelak.com" rel="noopener">getdaleelak.com</a><span>·</span>'
@@ -496,9 +496,9 @@ if BULL and BULL.get("rows"):
     upd = BULL["updated"]
     parts = []
     parts.append('<section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="أسعار السبائك عند الشركات" data-en="Bullion prices by company">أسعار السبائك عند الشركات</div>')
-    parts.append('<div class="card-s" data-ar="زي ما نشرتها كل شركة في ' + upd + ' · الرقم الصغير هو فرق السعر عن قيمة المعدن" data-en="as published by each company on ' + upd + ' · the small figure is the gap over metal value">زي ما نشرتها كل شركة · وفرقها عن المعدن</div></div></div>')
+    parts.append('<div class="card-s" data-ar="زي ما كل شركة ناشرتها في ' + upd + ' · والرقم اللي تحت السعر هو الزيادة عن تمن المعدن" data-en="as each company published it on ' + upd + ' · the figure under the price is how much it adds over the metal">زي ما كل شركة ناشرتها · والزيادة عن المعدن</div></div></div>')
     parts.append('<div class="tablewrap"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;font-weight:600;font-size:11.5px;color:#9a9a9a;padding:6px 8px">الشركة</th>' + th + '</tr></thead><tbody>' + "".join(trs) + '</tbody></table></div>')
-    parts.append('<div class="note" data-ar="الأسعار زي ما نشرتها كل شركة على صفحتها في ' + upd + '، استرشادية ومش عرض بيع مننا، وأي شركة تطلب تتشال تتشال. النسبة تحت السعر = فرق سعر الشركة عن قيمة المعدن عندنا (سعر جرام ٢٤ × الوزن)." data-en="Prices as each company published them on its own page on ' + upd + '. Indicative, not an offer from us; any company that asks to be removed will be removed. The percentage under each price is the gap over our own metal value (24K gram price times the bar weight).">الأسعار زي ما نشرتها كل شركة، استرشادية.</div>')
+    parts.append('<div class="note" data-ar="الأسعار دي زي ما كل شركة ناشرتها على صفحتها في ' + upd + '. مش عرض بيع مننا، وأي شركة تطلب إننا نشيلها، بنشيلها. والرقم اللي تحت السعر بيقول السعر ده أغلى من تمن المعدن نفسه بكام." data-en="These prices are as each company published them on its own page on ' + upd + '. They are not an offer from us, and any company that asks to be removed is removed. The figure under each price says how far that price sits above the metal itself.">الأسعار زي ما نشرتها كل شركة، استرشادية.</div>')
     pub = BULL.get("source_published_at") or ""
     got = BULL.get("fetched_at") or ""
     def cairo(s):
