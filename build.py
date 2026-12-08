@@ -68,9 +68,10 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body):
 <meta property="og:title" content="{ta} · {na}">
 <meta property="og:description" content="{da}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0A0B0D">
+<meta name="theme-color" content="#F6F2E9">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
+<script>(function(){{try{{if(localStorage.getItem("sabika-theme")==="dark"){{document.documentElement.setAttribute("data-theme","dark");}}}}catch(e){{}}}})();</script>
 <style>{css}</style>
 </head>
 <body>
@@ -79,6 +80,7 @@ def shell(key, title_ar, title_en, desc_ar, desc_en, body):
   <div class="brand"><span class="mark"></span><span data-ar="{na}" data-en="{ne}">{na}</span><small data-ar="{ga}" data-en="{ge}">{ga}</small></div>
   <nav class="nav">{nav}</nav>
   <div class="lang"><button data-lang="ar" aria-pressed="true">عربي</button><button data-lang="en" aria-pressed="false">EN</button></div>
+  <button id="theme-btn" class="theme" type="button" aria-pressed="false" data-ar="ليلي" data-en="Dark">ليلي</button>
 </div>
 {body}
 <div class="footer">

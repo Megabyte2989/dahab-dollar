@@ -435,6 +435,38 @@
 
   function extraCalc() { rangeCompare(); buySell(); dailyWindow(); amountCalc(); bullionCalc(); rangeAmount(); }
 
+  function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+
+  function paintThemeBtn() {
+    var btn = document.getElementById("theme-btn");
+    if (!btn) return;
+    var ar = document.documentElement.lang !== "en", dark = isDark();
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.textContent = dark ? (ar ? "نهاري" : "Light") : (ar ? "ليلي" : "Dark");
+    btn.setAttribute("data-ar", dark ? "نهاري" : "ليلي");
+    btn.setAttribute("data-en", dark ? "Light" : "Dark");
+    btn.setAttribute("aria-label", ar
+      ? (dark ? "رجّع الوضع النهاري" : "شغّل الوضع الليلي")
+      : (dark ? "Switch to light mode" : "Switch to dark mode"));
+  }
+
+  function applyTheme(dark) {
+    var root = document.documentElement;
+    if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0A0B0D" : "#F6F2E9");
+    try { localStorage.setItem("sabika-theme", dark ? "dark" : "light"); } catch (e) {}
+    paintThemeBtn();
+  }
+
+  function bindTheme() {
+    var btn = document.getElementById("theme-btn");
+    paintThemeBtn();
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", function () { applyTheme(!isDark()); });
+  }
+
   function applyLang(lang) {
     LANG = lang;
     localStorage.setItem("sabika-lang", lang);
@@ -451,6 +483,7 @@
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     });
+    paintThemeBtn();
     document.querySelectorAll("[dir]").forEach(function (el) {
       if (el.classList.contains("ar") || el.hasAttribute("data-ar")) el.dir = lang === "ar" ? "rtl" : "ltr";
     });
@@ -495,6 +528,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     applyLang(LANG);
+    bindTheme();
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.addEventListener("click", function () { applyLang(b.dataset.lang); });
     });
