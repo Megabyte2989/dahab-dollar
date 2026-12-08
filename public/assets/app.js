@@ -9,6 +9,42 @@
   var SNAP = window.SABIKA_SNAPSHOT || null;
   var state = { data: null, live: false, asOf: null, fileRows: {} };
 
+  // Feed strings reach the DOM through innerHTML in the tables, so they are
+  // escaped here rather than trusted.
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // A request that hangs must not leave the page on placeholders, and one blip
+  // should not drop us onto the snapshot. Timeout, then a single retry.
+  function fetchJSON(url, opts) {
+    opts = opts || {};
+    var timeout = opts.timeout || 8000, tries = opts.tries || 2, delay = opts.delay || 400;
+    function attempt(n) {
+      return new Promise(function (resolve, reject) {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var settled = false;
+        function retryOrFail(err) {
+          if (n < tries) { setTimeout(function () { attempt(n + 1).then(resolve, reject); }, delay); }
+          else reject(err);
+        }
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          if (ctrl) ctrl.abort();
+          retryOrFail(new Error("timeout"));
+        }, timeout);
+        fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function (d) { if (settled) return; settled = true; clearTimeout(timer); resolve(d); })
+          .catch(function (e) { if (settled) return; settled = true; clearTimeout(timer); retryOrFail(e); });
+      });
+    }
+    return attempt(1);
+  }
+
   function nf(v, d) {
     if (v === null || v === undefined || isNaN(v)) return "—";
     return new Intl.NumberFormat("en-EG", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -139,7 +175,7 @@
     var bt = document.getElementById("bank-rows");
     if (bt) {
       bt.innerHTML = banks.map(function (b, i) {
-        var name = (LANG === "ar" && b.sellerAr) ? b.sellerAr : b.seller;
+        var name = esc((LANG === "ar" && b.sellerAr) ? b.sellerAr : b.seller);
         return "<tr><td>" + (i + 1) + "</td><td>" + name + "</td><td class='num'>" + nf(b.buy, 2) +
                "</td><td class='num'>" + nf(b.sell, 2) + "</td><td class='num'>" + nf(b.sell - b.buy, 2) + "</td></tr>";
       }).join("");
@@ -147,7 +183,7 @@
     var st = document.getElementById("seller-rows");
     if (st) {
       st.innerHTML = (V.sellers21 || []).slice().sort(function (a, b) { return a.sell - b.sell; }).map(function (s) {
-        var name = (LANG === "ar" && s.sellerAr) ? s.sellerAr : s.seller;
+        var name = esc((LANG === "ar" && s.sellerAr) ? s.sellerAr : s.seller);
         return "<tr><td>" + name + "</td><td class='num'>" + nf(s.buy, 2) + "</td><td class='num'>" + nf(s.sell, 2) +
                "</td><td class='num'>" + nf(s.sell - s.buy, 2) + "</td></tr>";
       }).join("");
@@ -156,8 +192,14 @@
 
   function val(id) { var el = document.getElementById(id); return el ? parseFloat(el.value) : NaN; }
   function put(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+  var NO_PRICE_AR = "السعر مش متاح دلوقتي", NO_PRICE_EN = "no price right now";
+  function noPrice() { return LANG === "ar" ? NO_PRICE_AR : NO_PRICE_EN; }
+
   function calcAll() {
-    if (!V) return;
+    if (!V) {
+      ["c-cost", "c-sell", "c-metal", "c-charge", "c-pergram", "c-pct", "c-best", "c-worst", "c-diff"].forEach(function (id) { put(id, noPrice()); });
+      return;
+    }
     var ask = V.sellerAsk || V.g21, bid = V.sellerBid || V.g21bid;
     // gold calculator
     var g = val("c-grams"), k = val("c-karat") || 21;
@@ -407,8 +449,7 @@
     if (cached && cached.t && Date.now() - cached.t < TTL && hasAssets(cached.d)) {
       state.data = cached.d; state.live = true; render(); return;
     }
-    fetch(FEED, { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); })
+    fetchJSON(FEED, { timeout: 8000, tries: 2 })
       .then(function (d) {
         if (!hasAssets(d)) throw new Error("feed payload has no assets");
         state.data = d; state.live = true;

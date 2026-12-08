@@ -1,0 +1,445 @@
+/* Sabika - live figures, tables, calculators, language switch.
+   Prices come straight from the Daleelak feed in the visitor's browser.
+   No proxy, no storage on our side, no API of ours. */
+(function () {
+  "use strict";
+  var FEED = "https://getdaleelak.com/api/v1/feed.json";
+  var TTL = 5 * 60 * 1000;
+  var LANG = localStorage.getItem("sabika-lang") || "ar";
+  var SNAP = window.SABIKA_SNAPSHOT || null;
+  var state = { data: null, live: false, asOf: null, fileRows: {} };
+
+  function nf(v, d) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    return new Intl.NumberFormat("en-EG", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  }
+  function pct(v, d) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var s = new Intl.NumberFormat("en-EG", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v * 100);
+    return (v > 0 ? "+" : "") + s + "%";
+  }
+  function assetsOf(payload) {
+    // The live feed sends assets as an array; the baked snapshot stores them
+    // keyed by slug. Both shapes have to work: the snapshot is the only path
+    // that survives a feed outage.
+    var out = {}, list = (payload && payload.assets) || null;
+    if (!list) return out;
+    if (Array.isArray(list)) {
+      list.forEach(function (a) { if (a && a.slug) out[a.slug] = a; });
+    } else {
+      Object.keys(list).forEach(function (k) {
+        var a = list[k];
+        if (a && typeof a === "object") { if (!a.slug) a.slug = k; out[a.slug] = a; }
+      });
+    }
+    return out;
+  }
+  function hasAssets(payload) {
+    var list = payload && payload.assets;
+    if (!list) return false;
+    return Array.isArray(list) ? list.length > 0 : Object.keys(list).length > 0;
+  }
+
+  function derive(payload) {
+    var a = assetsOf(payload), g21 = a["gold-21k"] || {}, usd = a["us-dollar"] || {};
+    var sellers21 = g21.sellers || [], banks = usd.sellers || [];
+    function minSell(list) { return list.length ? Math.min.apply(null, list.map(function (s) { return s.sell; })) : null; }
+    function maxBuy(list) { return list.length ? Math.max.apply(null, list.map(function (s) { return s.buy; })) : null; }
+    var ask21 = minSell(sellers21), bid21 = maxBuy(sellers21);
+    var lowAsk = minSell(banks), highBid = maxBuy(banks);
+    var world = (g21.global && g21.global.value) || null;
+    return {
+      g21: ask21, g21bid: bid21, world21: world,
+      premium: (ask21 && world) ? (ask21 / world - 1) : null,
+      g24: (a["gold-24k"] && a["gold-24k"].sellers && minSell(a["gold-24k"].sellers)) || null,
+      g18: (a["gold-18k"] && a["gold-18k"].sellers && minSell(a["gold-18k"].sellers)) || null,
+      gpound: (a["gold-pound"] && a["gold-pound"].sellers && minSell(a["gold-pound"].sellers)) || (a["gold-pound"] && a["gold-pound"].global && a["gold-pound"].global.value) || null,
+      usd: (usd.benchmark && usd.benchmark.sell) || (usd.global && usd.global.value) || null,
+      usdSell: usd.benchmark ? usd.benchmark.buy : null,
+      usdBench: usd.benchmark ? usd.benchmark.sell : null,
+      lowAsk: lowAsk, highBid: highBid,
+      bankGap: (lowAsk && highBid) ? highBid - lowAsk : null,
+      bankCount: banks.length,
+      sellerAsk: ask21, sellerBid: bid21,
+      sellerGap: (ask21 && bid21) ? ask21 - bid21 : null,
+      sellerCount: sellers21.length,
+      banks: banks, sellers21: sellers21,
+      asOf: (g21.asOf || usd.asOf || payload.generatedAt || "").slice(0, 10),
+      observedAt: g21.observedAt || g21.asOf || payload.generatedAt || "",
+      fresh: (g21.freshness && g21.freshness.state) || "",
+      staleFlag: !!(g21.freshness && g21.freshness.stale)
+    };
+  }
+  var V = null;
+
+  function setText(key, txt) {
+    document.querySelectorAll('[data-live="' + key + '"]').forEach(function (el) { el.textContent = txt; });
+  }
+  function render() {
+    V = derive(state.data);
+    setText("g21", nf(V.g21, 2));
+    setText("g24", nf(V.g24, 2));
+    setText("g18", nf(V.g18, 2));
+    setText("gpound", nf(V.gpound, 0));
+    setText("world21", nf(V.world21, 2));
+    setText("premium", pct(V.premium, 1));
+    setText("usd", nf(V.usd, 2));
+    setText("usdSell", nf(V.usdSell, 2));
+    setText("usdBench", nf(V.usdBench, 2));
+    renderHook();
+    setText("lowAsk", nf(V.lowAsk, 2));
+    setText("highBid", nf(V.highBid, 2));
+    setText("bankGap", nf(V.bankGap, 2));
+    setText("bankCount", nf(V.bankCount, 0));
+    setText("sellerAsk", nf(V.sellerAsk, 2));
+    setText("sellerBid", nf(V.sellerBid, 2));
+    setText("sellerGap", nf(V.sellerGap, 2));
+    setText("sellerCount", nf(V.sellerCount, 0));
+    setText("asOf", V.asOf);
+    renderFreshness();
+    document.querySelectorAll("[data-stale]").forEach(function (el) {
+      el.classList.toggle("stale", !state.live);
+    });
+    renderTables();
+    calcAll();
+  }
+
+  // Freshness is a property of the data, not of the request. A 200 response
+  // that carries a stale or empty payload is not live, and a baked snapshot is
+  // never live.
+  function freshnessState() {
+    if (!state.live) return "saved";
+    if (!V || V.staleFlag || V.fresh === "stale") return "stale";
+    return "live";
+  }
+
+  function renderFreshness() {
+    var kind = freshnessState(), when = (V && (V.observedAt || V.asOf)) || "";
+    var stamp = when ? String(when).replace("T", " ").slice(0, 16) : "";
+    var label = kind === "live"
+      ? (LANG === "ar" ? "بيانات مباشرة" : "live data")
+      : kind === "stale"
+        ? (LANG === "ar" ? "بيانات قديمة عند المصدر" : "stale at source")
+        : (LANG === "ar" ? "نسخة محفوظة" : "saved copy");
+    var text = stamp ? label + " · " + stamp : label;
+    var badge = document.getElementById("fresh-badge");
+    if (badge) {
+      badge.textContent = text;
+      badge.className = "freshtag " + (kind === "live" ? "is-live" : kind === "stale" ? "is-stale" : "is-saved");
+      badge.setAttribute("title", text);
+    }
+    setText("source", text);
+    document.documentElement.setAttribute("data-freshness", kind);
+  }
+
+  function renderHook() { try { extraCalc(); } catch (e) {} }
+
+  function renderTables() {
+    var banks = (V.banks || []).slice().sort(function (a, b) { return a.sell - b.sell; });
+    var bt = document.getElementById("bank-rows");
+    if (bt) {
+      bt.innerHTML = banks.map(function (b, i) {
+        var name = (LANG === "ar" && b.sellerAr) ? b.sellerAr : b.seller;
+        return "<tr><td>" + (i + 1) + "</td><td>" + name + "</td><td class='num'>" + nf(b.buy, 2) +
+               "</td><td class='num'>" + nf(b.sell, 2) + "</td><td class='num'>" + nf(b.sell - b.buy, 2) + "</td></tr>";
+      }).join("");
+    }
+    var st = document.getElementById("seller-rows");
+    if (st) {
+      st.innerHTML = (V.sellers21 || []).slice().sort(function (a, b) { return a.sell - b.sell; }).map(function (s) {
+        var name = (LANG === "ar" && s.sellerAr) ? s.sellerAr : s.seller;
+        return "<tr><td>" + name + "</td><td class='num'>" + nf(s.buy, 2) + "</td><td class='num'>" + nf(s.sell, 2) +
+               "</td><td class='num'>" + nf(s.sell - s.buy, 2) + "</td></tr>";
+      }).join("");
+    }
+  }
+
+  function val(id) { var el = document.getElementById(id); return el ? parseFloat(el.value) : NaN; }
+  function put(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+  function calcAll() {
+    if (!V) return;
+    var ask = V.sellerAsk || V.g21, bid = V.sellerBid || V.g21bid;
+    // gold calculator
+    var g = val("c-grams"), k = val("c-karat") || 21;
+    if (!isNaN(g) && ask) {
+      put("c-cost", nf(g * ask * k / 21, 0));
+      put("c-sell", nf(g * (bid || ask) * k / 21, 0));
+    }
+    // making charge checker
+    var q = val("c-quote"), mg = val("c-mgrams"), mk = val("c-mkarat") || 21;
+    if (!isNaN(q) && !isNaN(mg) && ask) {
+      var metal = mg * ask * mk / 21, charge = q - metal;
+      put("c-metal", nf(metal, 0));
+      put("c-charge", nf(charge, 0));
+      put("c-pergram", nf(charge / mg, 2));
+      put("c-pct", metal ? pct(charge / metal, 1) : "—");
+      put("c-verdict", mcVerdict(metal ? charge / metal : null));
+    }
+    extraCalc();
+    // dollar calculator
+    var d = val("c-dollars");
+    if (!isNaN(d) && V.lowAsk && V.highBid) {
+      put("c-best", nf(d * V.lowAsk, 0));
+      put("c-worst", nf(d * V.highBid, 0));
+      put("c-diff", nf(d * (V.highBid - V.lowAsk), 0));
+    }
+  }
+
+
+  var HIST = window.SABIKA_HISTORY || [];
+
+  function dailyMap() {
+    var m0 = {}, fr = state.fileRows || {};
+    for (var k in fr) { if (fr[k] != null) m0[k] = fr[k]; }
+    var list = (state.data && state.data.assets) || [], a = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].slug === "gold-21k") { a = list[i]; break; } }
+    var m = m0;
+    ((a && a.series) || []).forEach(function (r) { if (r && r.date) m[r.date] = (r.sellLo != null ? r.sellLo : r.bench); });
+    return m;
+  }
+
+  function priceFor(dateStr, k) {
+    if (!dateStr) return null;
+    var dm = dailyMap(), v = dm[dateStr];
+    if (v != null) return { p: v * k / 21, res: "daily", d: dateStr };
+    var row = null;
+    for (var i = 0; i < HIST.length; i++) { if (HIST[i].d <= dateStr) row = HIST[i]; else break; }
+    if (!row) return null;
+    return { p: row.g21 * k / 21, res: "month", d: row.d };
+  }
+
+  function mcVerdict(p) {
+    var t;
+    if (p == null || isNaN(p)) t = ["\u2014", "\u2014"];
+    else if (p < 0.005) t = ["\u0645\u0634 \u0645\u062d\u0633\u0648\u0628\u0629", "not included"];
+    else if (p < 0.04) t = ["\u0645\u0646\u062e\u0641\u0636\u0629", "low"];
+    else if (p <= 0.07) t = ["\u0645\u0639\u062a\u0627\u062f\u0629", "typical"];
+    else if (p <= 0.10) t = ["\u0623\u0639\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0639\u062a\u0627\u062f", "above typical"];
+    else t = ["\u0645\u0631\u062a\u0641\u0639\u0629", "high"];
+    return LANG === "ar" ? t[0] : t[1];
+  }
+
+  function moveVerdict(p) {
+    if (p == null || isNaN(p)) return "\u2014";
+    if (p > 0.005) return LANG === "ar" ? "\u063a\u0644\u064a" : "up";
+    if (p < -0.005) return LANG === "ar" ? "\u0631\u062e\u0635" : "down";
+    return LANG === "ar" ? "\u062b\u0627\u0628\u062a \u062a\u0642\u0631\u064a\u0628\u064b\u0627" : "flat";
+  }
+
+  function rangeCompare() {
+    var f = document.getElementById("r-from"), t = document.getElementById("r-to");
+    if (!f || !t) return;
+    var a = priceFor(f.value, 21), b = priceFor(t.value, 21);
+    if (!a || !b) { put("r-pct", "\u2014"); put("r-abs", "\u2014"); put("r-verdict", "\u2014"); return; }
+    var abs = b.p - a.p, pc = a.p ? abs / a.p : null;
+    put("r-pct", pct(pc, 1));
+    put("r-abs", nf(abs, 0));
+    put("r-verdict", moveVerdict(pc));
+    var res = document.getElementById("r-res");
+    if (res) {
+      var how = (a.res === "daily" && b.res === "daily")
+        ? (LANG === "ar" ? "\u062f\u0642\u0629 \u064a\u0648\u0645\u064a\u0629 \u0645\u0646 \u0633\u0644\u0633\u0644\u0629 \u062f\u0644\u064a\u0644\u0643." : "daily resolution from the Daleelak series.")
+        : (LANG === "ar" ? "\u0646\u0647\u0627\u064a\u0629 \u0634\u0647\u0631: " + a.d + " \u0625\u0644\u0649 " + b.d : "month-end closes: " + a.d + " to " + b.d);
+      res.setAttribute("data-ar", how); res.setAttribute("data-en", how);
+      res.textContent = how;
+    }
+  }
+
+  function buySell() {
+    var bd = document.getElementById("sb-buy-date"), sd = document.getElementById("sb-sell-date");
+    if (!bd || !sd) return;
+    var k = val("sb-karat") || 21, g = val("sb-grams");
+    var a = priceFor(bd.value, k), b = priceFor(sd.value, k);
+    var bpi = document.getElementById("sb-buy-price"), spi = document.getElementById("sb-sell-price");
+    if (a && !bpi.dataset.dirty) bpi.value = Math.round(a.p);
+    if (b && !spi.dataset.dirty) spi.value = Math.round(b.p);
+    var bp = val("sb-buy-price"), sp = val("sb-sell-price");
+    if (!a || !b || isNaN(bp) || isNaN(sp) || !g) return;
+    var metalBuy = a.p * g, paid = bp * g, mc = (bp - a.p) * g, mcp = a.p ? (bp - a.p) / a.p : null;
+    var metalSell = b.p * g, got = sp * g, profit = (sp - bp) * g, pp = bp ? (sp / bp - 1) : null;
+    put("sb-metal-buy", nf(metalBuy, 0));
+    put("sb-paid", nf(paid, 0));
+    put("sb-mc", nf(mc, 0));
+    put("sb-mcpct", pct(mcp, 1));
+    put("sb-metal-sell", nf(metalSell, 0));
+    put("sb-got", nf(got, 0));
+    put("sb-profit", (profit > 0 ? "+" : "") + nf(profit, 0));
+    put("sb-profitpct", pct(pp, 1));
+    put("sb-verdict", mcVerdict(mcp));
+  }
+
+  function dailyWindow() {
+    var list = (state.data && state.data.assets) || [], a = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].slug === "gold-21k") { a = list[i]; break; } }
+    var s = (a && a.series) || [];
+    if (s.length < 2) return;
+    var f = s[0], l = s[s.length - 1], p0 = f.sellLo, p1 = l.sellLo;
+    if (p0 == null || p1 == null) return;
+    put("d-from", f.date); put("d-to", l.date);
+    put("d-pct", pct(p1 / p0 - 1, 1));
+    put("d-abs", nf(p1 - p0, 0));
+  }
+
+  function fxRate() { return (V && V.usd) || null; }
+
+  function amountCalc() {
+    var amt = val("am-amount"), curEl = document.getElementById("am-cur");
+    if (!amt || isNaN(amt)) return;
+    var cur = curEl ? curEl.value : "EGP";
+    var k = val("am-karat") || 21;
+    var mcEl = document.getElementById("am-mc");
+    var mc = mcEl ? parseFloat(mcEl.value) : 0;
+    var fx = fxRate();
+    var egp = cur === "USD" ? (fx ? amt * fx : NaN) : amt;
+    if (isNaN(egp)) return;
+    var p = priceFor(null, k);
+    var base = (V && V.g21) ? V.g21 * k / 21 : null;
+    if (!base) return;
+    var ppu = base * (1 + mc);
+    var grams = egp / ppu;
+    put("am-grams", nf(grams, 2));
+    put("am-ppu", nf(ppu, 0));
+    put("am-fx", cur === "USD" ? nf(fx, 2) : "\u2014");
+    put("am-i1", nf(Math.floor(grams), 0));
+    put("am-i5", nf(Math.floor(grams / 5), 0));
+    put("am-i10", nf(Math.floor(grams / 10), 0));
+    put("am-ip", nf(Math.floor(grams / 8), 0));
+  }
+
+  function bullionCalc() {
+    var gEl = document.getElementById("bl-g");
+    if (!gEl) return;
+    var g = parseFloat(gEl.value), k = val("bl-k") || 24;
+    var mcEl = document.getElementById("bl-mc");
+    var mc = mcEl ? parseFloat(mcEl.value) : 0;
+    if (!V || !V.g21) return;
+    var ppu = V.g21 * k / 21;
+    var metal = ppu * g, total = metal * (1 + mc);
+    put("bl-metal", nf(metal, 0));
+    put("bl-total", nf(total, 0));
+    put("bl-ppu", nf(ppu, 0));
+  }
+
+  function rangeAmount() {
+    var amtEl = document.getElementById("r-amount");
+    if (!amtEl) return;
+    var amt = parseFloat(amtEl.value);
+    var f = document.getElementById("r-from"), t = document.getElementById("r-to");
+    if (!f || !t || !amt) { put("r-amt-start", "\u2014"); put("r-amt-end", "\u2014"); put("r-amt-gain", "\u2014"); return; }
+    var a = priceFor(f.value, 21), b = priceFor(t.value, 21);
+    if (!a || !b || !a.p) { put("r-amt-start", "\u2014"); put("r-amt-end", "\u2014"); put("r-amt-gain", "\u2014"); return; }
+    var end = amt * (b.p / a.p), gain = end - amt;
+    put("r-amt-start", nf(amt, 0));
+    put("r-amt-end", nf(end, 0));
+    put("r-amt-gain", (gain > 0 ? "+" : "") + nf(gain, 0) + " (" + pct(gain / amt, 1) + ")");
+  }
+
+
+  function loadNews() {
+    var card = document.getElementById("news-card"), list = document.getElementById("news-list");
+    if (!card || !list) return;
+    fetch("/data/news.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("news " + r.status); return r.json(); })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        if (!items.length) { card.style.display = "none"; return; }
+        list.innerHTML = items.map(function (it) {
+          var a = document.createElement("a");
+          a.href = it.link; a.target = "_blank"; a.rel = "noopener nofollow";
+          a.style.cssText = "color:var(--gold);font-size:13.5px;line-height:1.7;text-decoration:none";
+          a.textContent = it.title;
+          var w = document.createElement("div");
+          w.style.cssText = "display:flex;gap:10px;align-items:baseline;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:8px";
+          var dt = document.createElement("span");
+          dt.style.cssText = "color:#9a9a9a;font-size:11.5px;white-space:nowrap";
+          dt.textContent = it.source || "";
+          w.appendChild(a); w.appendChild(dt);
+          return w.outerHTML;
+        }).join("");
+        card.style.display = "";
+      })
+      .catch(function () { card.style.display = "none"; });
+  }
+
+  function extraCalc() { rangeCompare(); buySell(); dailyWindow(); amountCalc(); bullionCalc(); rangeAmount(); }
+
+  function applyLang(lang) {
+    LANG = lang;
+    localStorage.setItem("sabika-lang", lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-ar]").forEach(function (el) {
+      var t = el.getAttribute("data-" + lang);
+      if (t !== null) el.textContent = t;
+    });
+    document.querySelectorAll("[data-ar-html]").forEach(function (el) {
+      var t = el.getAttribute("data-" + lang + "-html");
+      if (t !== null) el.innerHTML = t;
+    });
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+    document.querySelectorAll("[dir]").forEach(function (el) {
+      if (el.classList.contains("ar") || el.hasAttribute("data-ar")) el.dir = lang === "ar" ? "rtl" : "ltr";
+    });
+    if (state.data) render();
+  }
+
+  function loadDaily(done) {
+    fetch("/data/daily.csv", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("daily " + r.status); return r.text(); })
+      .then(function (txt) {
+        var lines = txt.trim().split(/\r?\n/), head = lines.shift().split(",");
+        var di = head.indexOf("date"), si = head.indexOf("g21_sell"), out = {};
+        lines.forEach(function (ln) {
+          var c = ln.split(",");
+          var d = c[di], v = parseFloat(c[si]);
+          if (d && !isNaN(v)) out[d] = v;
+        });
+        state.fileRows = out;
+      })
+      .catch(function () { state.fileRows = {}; })
+      .then(done);
+  }
+
+  function load() {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem("sabika-feed") || "null"); } catch (e) {}
+    if (cached && cached.t && Date.now() - cached.t < TTL && hasAssets(cached.d)) {
+      state.data = cached.d; state.live = true; render(); return;
+    }
+    fetch(FEED, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); })
+      .then(function (d) {
+        if (!hasAssets(d)) throw new Error("feed payload has no assets");
+        state.data = d; state.live = true;
+        try { sessionStorage.setItem("sabika-feed", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+        render();
+      })
+      .catch(function () {
+        if (SNAP) { state.data = SNAP; state.live = false; render(); }
+        else { document.documentElement.setAttribute("data-freshness", "none"); }
+      });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    applyLang(LANG);
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () { applyLang(b.dataset.lang); });
+    });
+    document.querySelectorAll(".calc input,.calc select").forEach(function (el) {
+      el.addEventListener("input", calcAll);
+      el.addEventListener("change", calcAll);
+    });
+    ["sb-buy-price", "sb-sell-price"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("input", function () { el.dataset.dirty = "1"; });
+    });
+    ["r-from", "r-to", "r-amount", "sb-buy-date", "sb-sell-date", "sb-karat", "am-amount", "am-cur", "am-karat", "am-mc", "bl-g", "bl-k", "bl-mc"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.addEventListener("change", extraCalc); el.addEventListener("input", extraCalc); }
+    });
+    extraCalc();
+    loadNews();
+    loadDaily(function () { load(); });
+  });
+})();
