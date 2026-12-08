@@ -287,6 +287,33 @@
     put("r-amt-gain", (gain > 0 ? "+" : "") + nf(gain, 0) + " (" + pct(gain / amt, 1) + ")");
   }
 
+
+  function loadNews() {
+    var card = document.getElementById("news-card"), list = document.getElementById("news-list");
+    if (!card || !list) return;
+    fetch("/data/news.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("news " + r.status); return r.json(); })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        if (!items.length) { card.style.display = "none"; return; }
+        list.innerHTML = items.map(function (it) {
+          var a = document.createElement("a");
+          a.href = it.link; a.target = "_blank"; a.rel = "noopener nofollow";
+          a.style.cssText = "color:var(--gold);font-size:13.5px;line-height:1.7;text-decoration:none";
+          a.textContent = it.title;
+          var w = document.createElement("div");
+          w.style.cssText = "display:flex;gap:10px;align-items:baseline;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:8px";
+          var dt = document.createElement("span");
+          dt.style.cssText = "color:#9a9a9a;font-size:11.5px;white-space:nowrap";
+          dt.textContent = it.source || "";
+          w.appendChild(a); w.appendChild(dt);
+          return w.outerHTML;
+        }).join("");
+        card.style.display = "";
+      })
+      .catch(function () { card.style.display = "none"; });
+  }
+
   function extraCalc() { rangeCompare(); buySell(); dailyWindow(); amountCalc(); bullionCalc(); rangeAmount(); }
 
   function applyLang(lang) {
@@ -363,6 +390,7 @@
       if (el) { el.addEventListener("change", extraCalc); el.addEventListener("input", extraCalc); }
     });
     extraCalc();
+    loadNews();
     loadDaily(function () { load(); });
   });
 })();

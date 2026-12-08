@@ -447,6 +447,17 @@ body += ('<section class="card s12"><div class="card-h"><div><div class="card-t"
 
 PAGES_HTML["karats"] = PAGES_HTML["karats"].replace("</main>", body + "</main>")
 
+
+body = ('<section class="card s12" id="news-card" style="display:none"><div class="card-h"><div><div class="card-t" data-ar="آخر أخبار الدهب" data-en="Latest gold headlines">آخر أخبار الدهب</div>'
+        '<div class="card-s" data-ar="عناوين من اليوم السابع، بالرابط والتاريخ، زي ما هي" data-en="headlines from Youm7, with the link and the date, as published">من اليوم السابع، زي ما هي</div></div></div>'
+        '<div id="news-list" style="display:grid;gap:10px;margin-top:6px"></div>'
+        '<div class="note" data-ar="العناوين منقولة زي ما هي من اليوم السابع مع رابط الخبر الأصلي، ومن غير أي تعليق أو تعديل مننا." '
+        'data-en="Headlines are shown exactly as published by Youm7, each with a link to the original story, with no commentary or edits from us.">'
+        'العناوين زي ما هي من اليوم السابع، والرابط بيوصل للخبر الأصلي.</div>'
+        '<div class="src"><a href="https://www.youm7.com" rel="noopener">اليوم السابع</a><span>·</span>'
+        '<span data-ar="مش نصيحة مالية" data-en="not financial advice">مش نصيحة مالية</span></div></section>')
+PAGES_HTML["index"] = PAGES_HTML["index"].replace("</main>", body + "</main>")
+
 TITLES = {
     "index": ("الدهب والدولار في مصر", "أسعار الدهب والدولار في مصر الآن، مع تاريخ ١٣٠ شهر وتاريخ الأسعار."),
     "performance": ("الأداء", "أداء الدهب بالجنيه وبالدولار والدولار نفسه منذ ٢٠١٦."),
@@ -471,6 +482,10 @@ for key, body in PAGES_HTML.items():
 for f in ("app.js", "site.css"):
     open(os.path.join(OUT, "assets", f), "w").write(open(os.path.join(ROOT, "assets", f)).read())
 open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
+_news = os.path.join(ROOT, "src/news.json")
+if os.path.exists(_news):
+    os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
+    open(os.path.join(OUT, "data", "news.json"), "w", encoding="utf-8").write(open(_news, encoding="utf-8").read())
 _daily = os.path.join(ROOT, "src/daily.csv")
 if os.path.exists(_daily):
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
