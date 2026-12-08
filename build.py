@@ -181,6 +181,9 @@ def light_svg(svg):
     # both variants live in one document, so gradient ids must not collide
     svg = _re.sub(r'id="([^"]+)"', r'id="l-\1"', svg)
     svg = _re.sub(r'url\(#([^)]+)\)', r'url(#l-\1)', svg)
+    # a gradient stroke on the gold line does not paint reliably once the chart is
+    # scaled down on phones, and the light gradient is a single tone anyway: use it flat
+    svg = svg.replace('stroke="url(#l-gLine)"', 'stroke="#8A5F0B"')
     return svg
 
 
