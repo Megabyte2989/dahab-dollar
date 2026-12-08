@@ -138,7 +138,7 @@ input[type=date]{color-scheme:dark}
 :root{
   --font-latin:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-ar:"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-  --fs-xs:10.5px; --fs-sm:11.5px; --fs-base:12.5px; --fs-md:14px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:30px; --fs-3xl:44px;
+  --fs-xs:11px; --fs-sm:11.5px; --fs-base:12.5px; --fs-md:14px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:30px; --fs-3xl:44px;
   --lh-tight:1.15; --lh-body:1.6; --lh-ar:1.7;
   --r-pill:999px; --hair:1px solid var(--line); --hair-2:1px solid var(--line-2);
 }
@@ -323,6 +323,37 @@ h2.card-t{margin:0;font-weight:600;line-height:normal}
   .calc input,.calc select{min-height:40px}
   .footer a,.src a{display:inline-block;padding-block:7px}
 }
+
+/* --- P7: motion, only where it helps and never against the user's setting --- */
+@media (prefers-reduced-motion: no-preference){
+  body,.shell,.topbar,.banner,.card,.footer,table.data td,table.data th,.out b,.kpi-value,.card-s,.card-t,.note,.src{
+    transition:background-color .22s ease,color .22s ease,border-color .22s ease;
+  }
+  .nav a,.lang button,#theme-btn,.ctl,.skip,.footer a,.src a{transition:color .16s ease,background-color .16s ease,border-color .16s ease}
+  .calc input,.calc select{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+  .card{transition:background-color .22s ease,border-color .18s ease,box-shadow .18s ease}
+}
+@media (prefers-reduced-motion: no-preference) and (hover:hover) and (min-width:960px){
+  .card:hover{border-color:var(--line-2);box-shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px -18px rgba(0,0,0,.35)}
+  .nav a:hover,.footer a:hover,.src a:hover{opacity:.92}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+
+/* --- micro-label floor: no caption under 11px, reading beats density --- */
+.pill,.kpi-label,.kpi-foot,.src,.ev .src,table.data th{font-size:11px}
+.pill{letter-spacing:.06em;padding:4px 9px}
+.kpi-label{letter-spacing:.05em}
+.kpi-foot{line-height:1.45}
+
+.calc label,.scrollhint,.banner .sub,.banner .ar{font-size:11px}
+
+.out span,.out div>span{font-size:11px}
+
+table.data td span{font-size:11px}
+
+table.data td,table.data td span,table.data th span{font-size:11px}
 </style>
 </head>
 <body>
