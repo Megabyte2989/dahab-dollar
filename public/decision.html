@@ -108,6 +108,17 @@ table.data th,table.data td{padding:5px 6px}
 .verdict{font-size:17px !important;letter-spacing:0}
 .out .verdict{color:var(--gold-hi)}
 input[type=date]{color-scheme:dark}
+
+/* P0: data freshness badge */
+.freshtag{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 11px;border-radius:999px;
+  font-size:11.5px;line-height:1;border:1px solid rgba(255,255,255,.10);color:#c9c9c9;background:rgba(255,255,255,.03)}
+.freshtag::before{content:"";width:6px;height:6px;border-radius:50%;background:#8d8d8d}
+.freshtag.is-live{color:#bff0d9;border-color:rgba(52,192,138,.35);background:rgba(52,192,138,.08)}
+.freshtag.is-live::before{background:#34C08A}
+.freshtag.is-saved{color:#f0dcb4;border-color:rgba(233,183,92,.32);background:rgba(233,183,92,.07)}
+.freshtag.is-saved::before{background:#E9B75C}
+.freshtag.is-stale{color:#f3c4b4;border-color:rgba(214,120,90,.38);background:rgba(214,120,90,.08)}
+.freshtag.is-stale::before{background:#d6785a}
 </style>
 </head>
 <body>
@@ -151,6 +162,7 @@ input[type=date]{color-scheme:dark}
 </svg></div>
 <div class="row"><div class="titles">
 <span class="pill"><span class="dot"></span><span data-ar="مصر · دهب × دولار · صفحة 3/7" data-en="Egypt · gold × dollar · page 3/7">مصر · دهب × دولار · صفحة 3/7</span></span>
+<span id="fresh-badge" class="freshtag" role="status" aria-live="polite">—</span>
 <h1 data-ar="القرار" data-en="Decision">القرار</h1>
 <p class="ar" lang="ar" dir="rtl"><span data-ar="استثمار الدهب والدولار في مصر" data-en="Gold and the dollar, in Egypt">استثمار الدهب والدولار في مصر</span></p>
 <p class="sub" data-ar="دهب بالجنيه ولا دولار" data-en="gold in pounds or dollars">دهب بالجنيه ولا دولار</p>

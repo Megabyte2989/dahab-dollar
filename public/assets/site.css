@@ -94,3 +94,14 @@ table.data th,table.data td{padding:5px 6px}
 .verdict{font-size:17px !important;letter-spacing:0}
 .out .verdict{color:var(--gold-hi)}
 input[type=date]{color-scheme:dark}
+
+/* P0: data freshness badge */
+.freshtag{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 11px;border-radius:999px;
+  font-size:11.5px;line-height:1;border:1px solid rgba(255,255,255,.10);color:#c9c9c9;background:rgba(255,255,255,.03)}
+.freshtag::before{content:"";width:6px;height:6px;border-radius:50%;background:#8d8d8d}
+.freshtag.is-live{color:#bff0d9;border-color:rgba(52,192,138,.35);background:rgba(52,192,138,.08)}
+.freshtag.is-live::before{background:#34C08A}
+.freshtag.is-saved{color:#f0dcb4;border-color:rgba(233,183,92,.32);background:rgba(233,183,92,.07)}
+.freshtag.is-saved::before{background:#E9B75C}
+.freshtag.is-stale{color:#f3c4b4;border-color:rgba(214,120,90,.38);background:rgba(214,120,90,.08)}
+.freshtag.is-stale::before{background:#d6785a}

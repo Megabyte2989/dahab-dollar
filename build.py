@@ -108,6 +108,7 @@ def band(no, ar_title, en_title, ar_sub, en_sub, page="index"):
 <div class="art">%s</div>
 <div class="row"><div class="titles">
 <span class="pill"><span class="dot"></span><span data-ar="مصر · دهب × دولار · صفحة %d/7" data-en="Egypt · gold × dollar · page %d/7">مصر · دهب × دولار · صفحة %d/7</span></span>
+<span id="fresh-badge" class="freshtag" role="status" aria-live="polite">—</span>
 <h1 data-ar="%s" data-en="%s">%s</h1>
 <p class="ar" lang="ar" dir="rtl"><span data-ar="%s" data-en="%s">%s</span></p>
 <p class="sub" data-ar="%s" data-en="%s">%s</p>

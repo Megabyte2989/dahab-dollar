@@ -19,10 +19,27 @@
     return (v > 0 ? "+" : "") + s + "%";
   }
   function assetsOf(payload) {
-    var out = {};
-    (payload.assets || []).forEach(function (a) { out[a.slug] = a; });
+    // The live feed sends assets as an array; the baked snapshot stores them
+    // keyed by slug. Both shapes have to work: the snapshot is the only path
+    // that survives a feed outage.
+    var out = {}, list = (payload && payload.assets) || null;
+    if (!list) return out;
+    if (Array.isArray(list)) {
+      list.forEach(function (a) { if (a && a.slug) out[a.slug] = a; });
+    } else {
+      Object.keys(list).forEach(function (k) {
+        var a = list[k];
+        if (a && typeof a === "object") { if (!a.slug) a.slug = k; out[a.slug] = a; }
+      });
+    }
     return out;
   }
+  function hasAssets(payload) {
+    var list = payload && payload.assets;
+    if (!list) return false;
+    return Array.isArray(list) ? list.length > 0 : Object.keys(list).length > 0;
+  }
+
   function derive(payload) {
     var a = assetsOf(payload), g21 = a["gold-21k"] || {}, usd = a["us-dollar"] || {};
     var sellers21 = g21.sellers || [], banks = usd.sellers || [];
@@ -48,7 +65,9 @@
       sellerCount: sellers21.length,
       banks: banks, sellers21: sellers21,
       asOf: (g21.asOf || usd.asOf || payload.generatedAt || "").slice(0, 10),
-      fresh: g21.freshness ? g21.freshness.state : ""
+      observedAt: g21.observedAt || g21.asOf || payload.generatedAt || "",
+      fresh: (g21.freshness && g21.freshness.state) || "",
+      staleFlag: !!(g21.freshness && g21.freshness.stale)
     };
   }
   var V = null;
@@ -77,12 +96,40 @@
     setText("sellerGap", nf(V.sellerGap, 2));
     setText("sellerCount", nf(V.sellerCount, 0));
     setText("asOf", V.asOf);
-    setText("source", state.live ? (LANG === "ar" ? "مباشر من دليلَك" : "live from Daleelak") : (LANG === "ar" ? "نسخة محفوظة" : "saved snapshot"));
+    renderFreshness();
     document.querySelectorAll("[data-stale]").forEach(function (el) {
       el.classList.toggle("stale", !state.live);
     });
     renderTables();
     calcAll();
+  }
+
+  // Freshness is a property of the data, not of the request. A 200 response
+  // that carries a stale or empty payload is not live, and a baked snapshot is
+  // never live.
+  function freshnessState() {
+    if (!state.live) return "saved";
+    if (!V || V.staleFlag || V.fresh === "stale") return "stale";
+    return "live";
+  }
+
+  function renderFreshness() {
+    var kind = freshnessState(), when = (V && (V.observedAt || V.asOf)) || "";
+    var stamp = when ? String(when).replace("T", " ").slice(0, 16) : "";
+    var label = kind === "live"
+      ? (LANG === "ar" ? "بيانات مباشرة" : "live data")
+      : kind === "stale"
+        ? (LANG === "ar" ? "بيانات قديمة عند المصدر" : "stale at source")
+        : (LANG === "ar" ? "نسخة محفوظة" : "saved copy");
+    var text = stamp ? label + " · " + stamp : label;
+    var badge = document.getElementById("fresh-badge");
+    if (badge) {
+      badge.textContent = text;
+      badge.className = "freshtag " + (kind === "live" ? "is-live" : kind === "stale" ? "is-stale" : "is-saved");
+      badge.setAttribute("title", text);
+    }
+    setText("source", text);
+    document.documentElement.setAttribute("data-freshness", kind);
   }
 
   function renderHook() { try { extraCalc(); } catch (e) {} }
@@ -357,18 +404,20 @@
   function load() {
     var cached = null;
     try { cached = JSON.parse(sessionStorage.getItem("sabika-feed") || "null"); } catch (e) {}
-    if (cached && cached.t && Date.now() - cached.t < TTL) {
+    if (cached && cached.t && Date.now() - cached.t < TTL && hasAssets(cached.d)) {
       state.data = cached.d; state.live = true; render(); return;
     }
     fetch(FEED, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); })
       .then(function (d) {
+        if (!hasAssets(d)) throw new Error("feed payload has no assets");
         state.data = d; state.live = true;
         try { sessionStorage.setItem("sabika-feed", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
         render();
       })
       .catch(function () {
         if (SNAP) { state.data = SNAP; state.live = false; render(); }
+        else { document.documentElement.setAttribute("data-freshness", "none"); }
       });
   }
 
