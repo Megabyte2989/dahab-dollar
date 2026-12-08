@@ -118,7 +118,19 @@
     setText("g18", nf(V.g18, 2));
     setText("gpound", nf(V.gpound, 0));
     setText("world21", nf(V.world21, 2));
-    setText("premium", pct(V.premium, 1));
+    setText("premium", (V.premium === null || !isFinite(V.premium)) ? "—" : nf(V.premium * 100, 1) + "%");
+    (function () {
+      var pr = V.premium, ar = document.documentElement.lang !== "en";
+      if (pr === null || !isFinite(pr)) { setText("premium-plain", ar ? "مش متاح دلوقتي" : "not available right now"); return; }
+      var mag = Math.abs(pr), extra = Math.round(3000 * mag), p = nf(mag * 100, 1) + "%";
+      setText("premium-plain", ar
+        ? (pr >= 0
+            ? "الدهب في مصر أغلى بـ " + p + " من سعره في العالم. يعني كل 3,000 جنيه بتحطيها في دهب، فيها حوالي " + nf(extra, 0) + " جنيه زيادة على سعر المعدن."
+            : "الدهب في مصر أرخص بـ " + p + " من سعره في العالم. يعني كل 3,000 جنيه بتحطيها في دهب، بتوفري حوالي " + nf(extra, 0) + " جنيه عن سعر المعدن.")
+        : (pr >= 0
+            ? "Gold in Egypt is " + p + " dearer than the world price. On every 3,000 EGP of gold, about " + nf(extra, 0) + " EGP goes on top of the metal price."
+            : "Gold in Egypt is " + p + " cheaper than the world price. On every 3,000 EGP of gold, you save about " + nf(extra, 0) + " EGP against the metal price."));
+    })();
     setText("usd", nf(V.usd, 2));
     setText("usdSell", nf(V.usdSell, 2));
     setText("usdBench", nf(V.usdBench, 2));
@@ -204,8 +216,12 @@
     // gold calculator
     var g = val("c-grams"), k = val("c-karat") || 21;
     if (!isNaN(g) && ask) {
-      put("c-cost", nf(g * ask * k / 21, 0));
-      put("c-sell", nf(g * (bid || ask) * k / 21, 0));
+      var gCost = g * ask * k / 21, gBack = g * (bid || ask) * k / 21;
+      put("c-cost", nf(gCost, 0));
+      put("c-sell", nf(gBack, 0));
+      put("c-sentence", LANG === "ar"
+        ? "لو اشتريتي " + nf(g, g % 1 ? 1 : 0) + " جرام عيار " + k + " النهاردة، هتدفعي حوالي " + nf(gCost, 0) + " جنيه، ولو بعتيهم على طول هتقبضي حوالي " + nf(gBack, 0) + " جنيه."
+        : "If you buy " + nf(g, g % 1 ? 1 : 0) + " grams of " + k + "K today you pay about " + nf(gCost, 0) + " EGP, and selling them straight away gets you about " + nf(gBack, 0) + " EGP.");
     }
     // making charge checker
     var q = val("c-quote"), mg = val("c-mgrams"), mk = val("c-mkarat") || 21;
@@ -216,6 +232,14 @@
       put("c-pergram", nf(charge / mg, 2));
       put("c-pct", metal ? pct(charge / metal, 1) : "—");
       put("c-verdict", mcVerdict(metal ? charge / metal : null));
+      var share = metal ? Math.abs(charge / metal) : null, shareTxt = share === null ? "—" : nf(share * 100, 1) + "%";
+      put("c-mc-sentence", LANG === "ar"
+        ? (charge >= 0
+            ? "المحل طالب " + nf(q, 0) + " جنيه، والمعدن اللي في القطعة قيمته " + nf(metal, 0) + " جنيه، يعني المصنعية " + nf(charge, 0) + " جنيه، حوالي " + shareTxt + " من تمن المعدن."
+            : "المحل طالب " + nf(q, 0) + " جنيه، والمعدن اللي في القطعة قيمته " + nf(metal, 0) + " جنيه، يعني السعر أقل من تمن المعدن بـ " + nf(-charge, 0) + " جنيه. ده مش طبيعي، راجعي الوزن والعيار.")
+        : (charge >= 0
+            ? "The shop wants " + nf(q, 0) + " EGP and the metal inside is worth " + nf(metal, 0) + " EGP, so the making charge is " + nf(charge, 0) + " EGP, about " + shareTxt + " of the metal price."
+            : "The shop wants " + nf(q, 0) + " EGP while the metal inside is worth " + nf(metal, 0) + " EGP, which is " + nf(-charge, 0) + " EGP below the metal value. That is unusual: check the weight and karat."));
     }
     extraCalc();
     // dollar calculator

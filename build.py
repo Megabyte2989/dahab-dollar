@@ -173,17 +173,18 @@ body = band(1, "الدهب والدولار في مصر", "Egypt gold & the doll
             "130 نهاية شهر · من مارس 2016 إلى 7 ديسمبر 2026 · أسعار مباشرة",
             "130 month-ends · March 2016 to 7 December 2026 · live prices")
 body += '<main class="grid"><div class="row5">'
-body += kpi("دهب 21", "Gold 21K", "g21", "ج/جم", "أقل سعر بيع متاح اليوم", "cheapest ask today", "gold")
-body += kpi("دهب 24", "Gold 24K", "g24", "ج/جم", "السعر الخام بدون مصنعية", "no making charge")
-body += kpi("جنيه دهب", "Gold pound", "gpound", "ج", "٨ جرام من عيار ٢١", "8 grams of 21K")
-body += kpi("المعادل العالمي", "World equivalent", "world21", "ج/جم", "سعر العالم محوّل للجنيه", "world price in pounds")
-body += kpi("دولار / جنيه", "USD / EGP", "usd", "", "البنك المركزي، لا السوق الموازي", "official benchmark", "emerald")
+body += kpi("جرام دهب عيار ٢١", "Gram of 21K gold", "g21", "ج/جم", "أرخص سعر تلاقيه لو اشتريتي النهاردة", "cheapest price to buy today", "gold")
+body += kpi("جرام دهب عيار ٢٤", "Gram of 24K gold", "g24", "ج/جم", "سعر المعدن الخام، من غير مصنعية", "raw metal, no making charge")
+body += kpi("جنيه الدهب", "Gold pound coin", "gpound", "ج", "قطعة وزنها ٨ جرام من عيار ٢١", "an 8-gram 21K coin")
+body += kpi("سعر الدهب في العالم بالجنيه", "World gold price in pounds", "world21", "ج/جم", "نفس الجرام، بسعر العالم وبالدولار النهاردة", "the same gram at the world price in today's dollars")
+body += kpi("سعر الدولار النهاردة", "Dollar rate today", "usd", "ج", "السعر الرسمي من البنك المركزي", "the official central bank rate", "emerald")
 body += '</div>'
 body += chart_block(0, "s8", "الدهب 21 بالجنيه مقابل الدولار", "Gold 21K in EGP against USD/EGP",
                     "130 نهاية شهر من مارس 2016 إلى ديسمبر 2026", "130 month-end closes, March 2016 to December 2026")
-body += card("الفرق عن سعر العالم", "Premium over world parity", "الدهب المحلي مقابل سعر العالم بالجنيه",
-             "local gold against the world price in pounds",
+body += card("الدهب في مصر أغلى من العالم بكام؟", "How much dearer is gold in Egypt?",
+             "الفرق بين سعرنا وسعر العالم، بالمصري", "our price against the world price, in pounds",
              '<div class="kpi-value gold" style="font-size:34px;margin-top:10px"><span data-live="premium">—</span></div>'
+             '<div class="note plain" data-live="premium-plain" style="font-size:12px;line-height:1.7;margin-top:8px">—</div>'
              '<div class="note" data-ar-html="السعر المحلي <b><span data-live=&quot;g21&quot;>—</span></b> مقابل <b><span data-live=&quot;world21&quot;>—</span></b> ج/جم لسعر العالم. الفرق هو اللي بتدفعه فوق سعر المعدن." '
              'data-en-html="Local <b><span data-live=&quot;g21&quot;>—</span></b> against a world parity of <b><span data-live=&quot;world21&quot;>—</span></b> EGP per gram. The gap is what you pay above the metal.">'
              'السعر المحلي مقابل سعر العالم.</div>', "s4")
@@ -282,7 +283,7 @@ body += card("حاسبة الدهب", "Gold calculator", "الجرامات وا�
              '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-grams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
              '<div><label data-ar="العملة" data-en="currency">العملة</label><input value="جنيه مصري" disabled></div>'
-             '</div><div class="out">'
+             '</div><div class="note plain" id="c-sentence" data-live="c-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div><div class="out">'
              '<div><span data-ar="تكلفة الشراء (جنيه)" data-en="cost to buy (EGP)">تكلفة الشراء (جنيه)</span><b id="c-cost">—</b></div>'
              '<div><span data-ar="سعر إعادة البيع (جنيه)" data-en="sell back (EGP)">سعر إعادة البيع (جنيه)</span><b id="c-sell">—</b></div>'
              '<div><span data-ar="الفرق (جنيه)" data-en="the spread (EGP)">الفرق (جنيه)</span><b data-live="sellerGap">—</b></div>'
@@ -294,7 +295,7 @@ body += card("فاحص المصنعية", "Making-charge checker", "السعر �
              '<div><label data-ar="السعر المطلوب" data-en="quoted price">السعر المطلوب</label><input id="c-quote" type="number" inputmode="decimal" value="65000" min="0" step="50"></div>'
              '<div><label data-ar="الجرامات" data-en="grams">الجرامات</label><input id="c-mgrams" type="number" inputmode="decimal" value="10" min="0" step="0.5"></div>'
              '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="c-mkarat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
-             '</div><div class="out">'
+             '</div><div class="note plain" id="c-mc-sentence" data-live="c-mc-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div><div class="out">'
              '<div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="c-metal">—</b></div>'
              '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge">—</b></div>'
              '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct">—</b></div>'
