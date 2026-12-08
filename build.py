@@ -458,6 +458,44 @@ body = ('<section class="card s12" id="news-card" style="display:none"><div clas
         '<span data-ar="مش نصيحة مالية" data-en="not financial advice">مش نصيحة مالية</span></div></section>')
 PAGES_HTML["index"] = PAGES_HTML["index"].replace("</main>", body + "</main>")
 
+
+# ---------- per-company bullion table (published figures, with source) ----------
+try:
+    BULL = json.load(open(os.path.join(ROOT, "src/bullion.json")))
+except Exception:
+    BULL = None
+if BULL and BULL.get("rows"):
+    g24 = SNAP["assets"].get("gold-24k") or {}
+    sells24 = [s["sell"] for s in (g24.get("sellers") or []) if s.get("sell")]
+    metal24 = min(sells24) if sells24 else None
+    cols = [s for s in ("1", "5", "10", "20", "50", "100") if s in BULL["sizes"]]
+    th = "".join('<th style="text-align:left;font-weight:600;font-size:11.5px;color:#9a9a9a;padding:6px 8px">%s جم</th>' % c for c in cols)
+    trs = []
+    for r in BULL["rows"]:
+        tds = []
+        for c in cols:
+            cell = (r["prices"] or {}).get(c)
+            if not cell or not cell.get("sell"):
+                tds.append('<td style="padding:6px 8px;color:#6b6b6b">—</td>')
+                continue
+            v = cell["sell"]
+            extra = ""
+            if metal24:
+                gap = (v / (metal24 * float(c)) - 1) * 100
+                colour = "#34C08A" if gap < 4 else ("#E9B75C" if gap < 8 else "#c96a6a")
+                extra = '<span style="display:block;font-size:10.5px;color:%s">%+.1f%%</span>' % (colour, gap)
+            tds.append('<td style="padding:6px 8px;font-variant-numeric:tabular-nums">%s%s</td>' % (format(int(round(v)), ","), extra))
+        trs.append('<tr><td style="padding:6px 8px;white-space:nowrap;unicode-bidi:plaintext"><a href="%s" rel="noopener nofollow" style="color:var(--gold)">%s</a></td>%s</tr>'
+                   % (r["link"], e(r["company"]), "".join(tds)))
+    upd = BULL["updated"]
+    parts = []
+    parts.append('<section class="card s12"><div class="card-h"><div><div class="card-t" data-ar="أسعار السبائك عند الشركات" data-en="Bullion prices by company">أسعار السبائك عند الشركات</div>')
+    parts.append('<div class="card-s" data-ar="زي ما نشرتها كل شركة في ' + upd + ' · الرقم الصغير هو فرق السعر عن قيمة المعدن" data-en="as published by each company on ' + upd + ' · the small figure is the gap over metal value">زي ما نشرتها كل شركة · وفرقها عن المعدن</div></div></div>')
+    parts.append('<div class="tablewrap"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="text-align:left;font-weight:600;font-size:11.5px;color:#9a9a9a;padding:6px 8px">الشركة</th>' + th + '</tr></thead><tbody>' + "".join(trs) + '</tbody></table></div>')
+    parts.append('<div class="note" data-ar="الأسعار زي ما نشرتها كل شركة على صفحتها في ' + upd + '، استرشادية ومش عرض بيع مننا، وأي شركة تطلب تتشال تتشال. النسبة تحت السعر = فرق سعر الشركة عن قيمة المعدن عندنا (سعر جرام ٢٤ × الوزن)." data-en="Prices as each company published them on its own page on ' + upd + '. Indicative, not an offer from us; any company that asks to be removed will be removed. The percentage under each price is the gap over our own metal value (24K gram price times the bar weight).">الأسعار زي ما نشرتها كل شركة، استرشادية.</div>')
+    parts.append('<div class="src"><a href="' + BULL["source_url"] + '" rel="noopener nofollow">' + BULL["source"] + '</a><span>·</span><span data-ar="مصدر الأسعار المنشورة" data-en="source of the published prices">مصدر الأسعار</span></div></section>')
+    PAGES_HTML["karats"] = PAGES_HTML["karats"].replace("</main>", "".join(parts) + "</main>")
+
 TITLES = {
     "index": ("الدهب والدولار في مصر", "أسعار الدهب والدولار في مصر الآن، مع تاريخ ١٣٠ شهر وتاريخ الأسعار."),
     "performance": ("الأداء", "أداء الدهب بالجنيه وبالدولار والدولار نفسه منذ ٢٠١٦."),

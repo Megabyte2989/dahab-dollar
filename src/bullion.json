@@ -1,0 +1,657 @@
+{
+ "updated": "2026-12-08",
+ "source": "سبايك مصر",
+ "source_url": "https://www.sabayekegypt.com/gold-bullion/",
+ "sizes": [
+  "1",
+  "2.5",
+  "5",
+  "10",
+  "20",
+  "31.1",
+  "50",
+  "100"
+ ],
+ "rows": [
+  {
+   "company": "بي تي سي BTC",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a8%d9%8a-%d8%aa%d9%8a-%d8%b3%d9%8a-btc/",
+   "prices": {
+    "1": {
+     "sell": 6970.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17238.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34350.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68670.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137300.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213470.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 343100.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 686000.0,
+     "buy": null
+    },
+    "116.65": {
+     "sell": 799053.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1704500.0,
+     "buy": null
+    },
+    "500": {
+     "sell": 3407750.0,
+     "buy": null
+    },
+    "1000": {
+     "sell": 6814500.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "جولد ايرا Gold Era",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%ac%d9%88%d9%84%d8%af-%d8%a7%d9%8a%d8%b1%d8%a7-gold-era/",
+   "prices": {
+    "0.25": {
+     "sell": 1743.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3482.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6958.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17220.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34300.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68580.0,
+     "buy": null
+    },
+    "15.55": {
+     "sell": 106595.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137060.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213128.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342450.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684700.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1703375.0,
+     "buy": null
+    },
+    "500": {
+     "sell": 3405750.0,
+     "buy": null
+    },
+    "1000": {
+     "sell": 6809500.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "ديوان الذهب",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%af%d9%8a%d9%88%d8%a7%d9%86_%d8%a7%d9%84%d8%b0%d9%87%d8%a8/",
+   "prices": {
+    "0.25": {
+     "sell": 1734.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3467.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6929.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17210.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34255.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68500.0,
+     "buy": null
+    },
+    "15.55": {
+     "sell": 106860.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 136960.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 212911.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342200.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684300.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "سويس جولد SWISS GOLD",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d9%88%d9%8a%d8%b3-%d8%ac%d9%88%d9%84%d8%af-swiss-gold/",
+   "prices": {
+    "0.25": {
+     "sell": 1746.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3492.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6948.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17195.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34185.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68480.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 136900.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 212817.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342050.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684100.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1702750.0,
+     "buy": null
+    },
+    "500": {
+     "sell": 3404500.0,
+     "buy": null
+    },
+    "1000": {
+     "sell": 6808000.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "سليمة جولد",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d9%84%d9%8a%d9%85%d8%a9-%d8%ac%d9%88%d9%84%d8%af/",
+   "prices": {
+    "1": {
+     "sell": 6905.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17213.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34275.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68520.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137000.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213004.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342350.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684500.0,
+     "buy": null
+    },
+    "116.65": {
+     "sell": 797886.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1704000.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "نجم الدين",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d9%86%d8%ac%d9%85-%d8%a7%d9%84%d8%af%d9%8a%d9%86/",
+   "prices": {
+    "0.10": {
+     "sell": 694.0,
+     "buy": null
+    },
+    "0.25": {
+     "sell": 1733.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3462.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6913.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17258.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34465.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68430.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137660.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 214061.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 344150.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 688300.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1708250.0,
+     "buy": null
+    },
+    "500": {
+     "sell": 3411500.0,
+     "buy": null
+    },
+    "1000": {
+     "sell": 6813000.0,
+     "buy": null
+    },
+    "5000": {
+     "sell": 34040000.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "ام بي جولد MB GOLD",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%85-%d8%a8%d9%8a-%d8%ac%d9%88%d9%84%d8%af-mb-gold/",
+   "prices": {
+    "0.25": {
+     "sell": 1732.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3464.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6970.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17238.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34350.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68670.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137300.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213470.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 343100.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 686000.0,
+     "buy": null
+    },
+    "116.65": {
+     "sell": 799053.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1704500.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "الجلا جولد",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%84%d8%ac%d9%84%d8%a7-%d8%ac%d9%88%d9%84%d8%af/",
+   "prices": {
+    "0.25": {
+     "sell": 1740.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3479.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6933.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17208.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34300.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68580.0,
+     "buy": null
+    },
+    "15.55": {
+     "sell": 106642.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137140.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213222.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342700.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 685300.0,
+     "buy": null
+    },
+    "116.65": {
+     "sell": 798236.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1707750.0,
+     "buy": null
+    },
+    "500": {
+     "sell": 3412000.0,
+     "buy": null
+    },
+    "1000": {
+     "sell": 6822000.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "ماستر جولد",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d9%85%d8%a7%d8%b3%d8%aa%d8%b1-%d8%ac%d9%88%d9%84%d8%af/",
+   "prices": {
+    "1": {
+     "sell": 6883.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17145.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34215.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68410.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 136800.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 212677.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 341875.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "سام",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b3%d8%a7%d9%85/",
+   "prices": {
+    "1": {
+     "sell": 6913.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17220.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34290.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68530.0,
+     "buy": null
+    },
+    "15.55": {
+     "sell": 106486.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 136960.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 212880.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342200.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684300.0,
+     "buy": null
+    },
+    "116.65": {
+     "sell": 797653.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1702750.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "الراعي جولد",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%a7%d9%84%d8%b1%d8%a7%d8%b9%d9%8a-%d8%ac%d9%88%d9%84%d8%af/",
+   "prices": {
+    "0.25": {
+     "sell": 1741.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3482.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6963.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17195.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34365.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68600.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 137160.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 213066.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 339150.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684800.0,
+     "buy": null
+    },
+    "250": {
+     "sell": 1704000.0,
+     "buy": null
+    }
+   }
+  },
+  {
+   "company": "ذهب الأجيال",
+   "link": "https://www.sabayekegypt.com/gold-bullion/%d8%b3%d8%a8%d8%a7%d8%a6%d9%83-%d8%a7%d9%84%d8%b0%d9%87%d8%a8-%d9%85%d9%86-%d8%b0%d9%87%d8%a8-%d8%a7%d9%84%d8%a3%d8%ac%d9%8a%d8%a7%d9%84/",
+   "prices": {
+    "0.25": {
+     "sell": 1734.0,
+     "buy": null
+    },
+    "0.5": {
+     "sell": 3467.0,
+     "buy": null
+    },
+    "1": {
+     "sell": 6929.0,
+     "buy": null
+    },
+    "2.5": {
+     "sell": 17210.0,
+     "buy": null
+    },
+    "5": {
+     "sell": 34255.0,
+     "buy": null
+    },
+    "10": {
+     "sell": 68500.0,
+     "buy": null
+    },
+    "15.55": {
+     "sell": 106860.0,
+     "buy": null
+    },
+    "20": {
+     "sell": 136960.0,
+     "buy": null
+    },
+    "31.1": {
+     "sell": 212911.0,
+     "buy": null
+    },
+    "50": {
+     "sell": 342200.0,
+     "buy": null
+    },
+    "100": {
+     "sell": 684300.0,
+     "buy": null
+    }
+   }
+  }
+ ]
+}
