@@ -213,6 +213,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="calc"><div><label data-ar="من تاريخ" data-en="from">من تاريخ</label><input id="r-from" type="date" min="%s" max="%s" value="%s"></div>'
          '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div>'
          '<div><label data-ar="لو كنت اشتريتي بـ (جنيه)" data-en="if you had bought with (EGP)">لو كنت اشتريتي بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
+         '<div class="note plain" id="r-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div>'
          '<div class="out"><div><span data-ar="غلا قد إيه" data-en="how much it changed">غلا قد إيه</span><b id="r-pct" dir="ltr">—</b></div>'
          '<div><span data-ar="الفرق في الجرام (جنيه)" data-en="change per gram (EGP)">الفرق في الجرام (جنيه)</span><b id="r-abs" dir="ltr">—</b></div>'
          '<div><span data-ar="الخلاصة" data-en="in short">الخلاصة</span><b id="r-verdict" class="verdict">—</b></div></div>'
@@ -299,18 +300,18 @@ body += card("فاحص المصنعية", "Making-charge checker", "السعر �
              '<div><span data-ar="قيمة المعدن (جنيه)" data-en="metal value (EGP)">قيمة المعدن (جنيه)</span><b id="c-metal" dir="ltr">—</b></div>'
              '<div><span data-ar="المصنعية (جنيه)" data-en="making charge (EGP)">المصنعية (جنيه)</span><b id="c-charge" dir="ltr">—</b></div>'
              '<div><span data-ar="نسبة من المعدن" data-en="of metal value">نسبة من المعدن</span><b id="c-pct" dir="ltr">—</b></div>'
-             '<div><span data-ar="الحكم" data-en="verdict">الحكم</span><b id="c-verdict" class="verdict">—</b></div>'
-             '</div><div class="note" data-ar="قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة ورسوم الدمغة مش مفصولة. الأرقام دي بتقرب لك السعر." '
-             'data-en="Metal value = grams × the cheapest 21K ask × karat ÷ 21. VAT and hallmark fees are not separated. Indicative.">'
-             'قيمة المعدن = الجرامات × أقل سعر بيع لعيار ٢١ × العيار ÷ ٢١. الضريبة والدمغة مش مفصولة.</div>', "s6")
+             '<div><span data-ar="الخلاصة" data-en="in short">الخلاصة</span><b id="c-verdict" class="verdict">—</b></div>'
+             '</div><div class="note" data-ar="بنحسب قيمة المعدن كده: الجرامات × سعر جرام ٢١ × (العيار ÷ ٢١). الضريبة والدمغة مش جوّه الحساب." '
+             'data-en="The metal value is the grams times the 21K gram price times karat ÷ 21. VAT and hallmark fees are not in that number.">'
+             'بنحسب قيمة المعدن من الجرامات وسعر جرام ٢١ والعيار. الضريبة والدمغة مش جوّه الحساب.</div>', "s6")
 body += card("المصنعية: إيه الطبيعي في مصر", "Making charge: what counts as normal in Egypt",
              "الأرقام اللي التجار بيحسبوها، مش نسبة رسمية", "what traders were reported charging, not an official rate",
              '<div class="note" style="font-size:12px;line-height:1.7">'
              '<span data-ar-html="شعبة الذهب في اتحاد الغرف التجارية بتقول إن <b>مفيش نسبة ثابتة</b> للمصنعية، وإن كل قطعة ليها تكلفة. اللي اتنشر عن اللي التجار بياخدوه: <b>٤٪ إلى ٦٪</b> من سعر الجرام، وبعضهم <b>٧٪</b>، وحد أقصى اتكلموا عنه <b>١٠٪</b> (إيجي إن، ٢٠ مايو ٢٠٢٥). ومصدر تاني بيقول إن المصنعية في العادة <b>حوالي ١٠٪</b> من قيمة القطعة، وإن ضريبة القيمة المضافة ١٤٪ بتتحسب على المصنعية بس (الدستور، ٢٦ مايو ٢٠٢٥).">'
              'مفيش نسبة ثابتة للمصنعية، والأرقام المنشورة بين ٤٪ و١٠٪.</span></div>'
              '<table class="data" style="margin-top:10px"><thead><tr>'
-             '<th data-ar="النسبة من قيمة المعدن" data-en="share of metal value">النسبة من قيمة المعدن</th>'
-             '<th data-ar="التقييم" data-en="reading">التقييم</th></tr></thead><tbody>'
+             '<th data-ar="المصنعية قد إيه من تمن المعدن؟" data-en="how much of the metal price?">المصنعية قد إيه من تمن المعدن؟</th>'
+             '<th data-ar="ده معناه إيه؟" data-en="what it means">ده معناه إيه؟</th></tr></thead><tbody>'
              '<tr><td>أقل من ٤٪</td><td data-ar="منخفضة" data-en="low">منخفضة</td></tr>'
              '<tr><td>٤٪ – ٧٪</td><td data-ar="معتادة" data-en="typical">معتادة</td></tr>'
              '<tr><td>٧٪ – ١٠٪</td><td data-ar="أعلى من المعتاد" data-en="above typical">أعلى من المعتاد</td></tr>'

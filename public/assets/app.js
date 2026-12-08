@@ -398,6 +398,9 @@
     put("r-amt-start", nf(amt, 0));
     put("r-amt-end", nf(end, 0));
     put("r-amt-gain", (gain > 0 ? "+" : "") + nf(gain, 0) + " (" + pct(gain / amt, 1) + ")");
+    put("r-sentence", LANG === "ar"
+      ? "لو حطيتي " + nf(amt, 0) + " جنيه في دهب يوم " + f.value + " وبعتيها يوم " + t.value + "، " + (gain >= 0 ? "كسبتي " : "خسرتي ") + nf(Math.abs(gain), 0) + " جنيه، يعني " + nf(Math.abs(gain / amt) * 100, 1) + "% من الفلوس اللي حطيتيها."
+      : "If you put " + nf(amt, 0) + " EGP into gold on " + f.value + " and sold on " + t.value + ", you " + (gain >= 0 ? "made " : "lost ") + nf(Math.abs(gain), 0) + " EGP, about " + nf(Math.abs(gain / amt) * 100, 1) + "% of what you put in.");
   }
 
 
