@@ -270,7 +270,7 @@ html:not([data-theme="dark"]) .rail{background:rgba(17,20,25,.10)}
 html:not([data-theme="dark"]) .bignum{color:#12161B}
 html:not([data-theme="dark"]) .stale{color:#9E4028}
 html:not([data-theme="dark"]) .verdict{color:#8A5F0B}
-/* charts keep a dark plot canvas so the lines and area fills stay readable */
-html:not([data-theme="dark"]) .card svg{background:#0D1014;border-radius:14px}
-html:not([data-theme="dark"]) .card svg text{fill:#C9CFD8}
-html:not([data-theme="dark"]) .banner .art svg{background:none}
+/* charts: two baked variants, one shown per theme */
+.chart.theme-l{display:none}
+html:not([data-theme="dark"]) .chart.theme-d{display:none}
+html:not([data-theme="dark"]) .chart.theme-l{display:flex}

@@ -155,11 +155,42 @@ def _plain_ticks(svg):
     return _re.sub(r">(\d+(?:\.\d+)?)k<", one, svg)
 
 
+LIGHT_CHART = [
+    ("#34C08A", "#0C7350"),   # emerald line
+    ("#2F6B54", "#B7DED1"),   # emerald area fill
+    ("#1B3A2E", "#D6EBE3"),   # deep green fill
+    ("#E9B75C", "#8A5F0B"),   # gold line
+    ("#FFD489", "#7E5608"),   # bright gold
+    ("#C08E3F", "#8A5F0B"),   # mid gold
+    ("#B98431", "#8A5F0B"),
+    ("#8A6226", "#EFE3C6"),   # gold area fill
+    ("#FFE3AE", "#6B4B08"),   # pale gold text
+    ("#FFF6DF", "#5A4306"),   # palest gold text
+    ("#6A7280", "#5A6270"),   # axis text
+    ("#8FA3B8", "#3C5164"),   # slate
+    ("rgba(255,255,255,.28)", "rgba(17,20,25,.30)"),
+    ("rgba(255,255,255,.22)", "rgba(17,20,25,.24)"),
+    ("rgba(255,255,255,.13)", "rgba(17,20,25,.16)"),
+    ("rgba(255,255,255,.07)", "rgba(17,20,25,.10)"),
+]
+
+
+def light_svg(svg):
+    for a, b in LIGHT_CHART:
+        svg = svg.replace(a, b)
+    # both variants live in one document, so gradient ids must not collide
+    svg = _re.sub(r'id="([^"]+)"', r'id="l-\1"', svg)
+    svg = _re.sub(r'url\(#([^)]+)\)', r'url(#l-\1)', svg)
+    return svg
+
+
 def chart_block(i, span, ar_t, en_t, ar_s, en_s, page="index"):
     ch = CHARTS.get(page, {}).get("charts", [])
     svg = _plain_ticks(ch[i]) if i < len(ch) else ""
     if not svg:
         return ""
+    svg = (svg.replace('<div class="chart">', '<div class="chart theme-d">', 1)
+           + light_svg(svg).replace('<div class="chart">', '<div class="chart theme-l">', 1))
     return ('<section class="card %s"><div class="card-h"><div><div class="card-t" data-ar="%s" data-en="%s">%s</div>'
             '<div class="card-s" data-ar="%s" data-en="%s">%s</div></div></div>%s'
             '<div class="scrollhint" data-ar="اسحب الشارت جانبًا" data-en="swipe the chart sideways">اسحب الشارت جانبًا</div></section>'
