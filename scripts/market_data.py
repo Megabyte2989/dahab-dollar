@@ -12,6 +12,7 @@ import os
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE = os.path.join(ROOT, "src/history_live.json")
 FEED_URL = "https://getdaleelak.com/api/v1/feed.json"
 OZ_GRAMS = 31.1034768
 
@@ -80,11 +81,35 @@ def tail_rows(rows, feed=None):
     return out
 
 
+def _read_cache():
+    try:
+        with open(CACHE) as fh:
+            return json.load(fh)
+    except Exception:
+        return []
+
+
 def series_rows(rows, feed=None):
-    """Stored history plus the live daily tail, in date order."""
+    """Stored history plus the live daily tail, in date order.
+
+    The tail is kept in src/history_live.json, so a build that cannot reach the
+    feed carries on from the last day it did reach instead of dropping the
+    chart back to the last stored month-end.
+    """
+    if not rows:
+        return []
     tail = tail_rows(rows, feed=feed)
     if tail:
         print("live tail: %s .. %s (%d days)" % (tail[0]["d"], tail[-1]["d"], len(tail)))
+        try:
+            with open(CACHE, "w") as fh:
+                json.dump(tail, fh, ensure_ascii=False, separators=(",", ":"))
+        except OSError as exc:
+            print("could not save the live tail: %s" % exc)
     else:
-        print("live tail: none, charts stop at %s" % (rows[-1]["d"] if rows else "?"))
+        tail = [r for r in _read_cache() if r.get("d") and r["d"] > rows[-1]["d"]]
+        if tail:
+            print("live tail: cached %s .. %s (%d days)" % (tail[0]["d"], tail[-1]["d"], len(tail)))
+        else:
+            print("live tail: none, charts stop at %s" % rows[-1]["d"])
     return rows + tail
