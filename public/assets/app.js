@@ -8,7 +8,7 @@
   var REFRESH_MS = 60 * 1000;
   var LANG = localStorage.getItem("sabika-lang") || "ar";
   var SNAP = window.SABIKA_SNAPSHOT || null;
-  var state = { data: null, live: false, asOf: null, fileRows: {}, checkedAt: null };
+  var state = { data: null, live: false, asOf: null, fileRows: {}, checkedAt: null, failed: false };
 
   // Feed strings reach the DOM through innerHTML in the tables, so they are
   // escaped here rather than trusted.
@@ -159,6 +159,9 @@
   // never live.
   function freshnessState() {
     if (!state.live) return "saved";
+    // The numbers on screen are the last live ones, but the page could not
+    // reach the feed: say so instead of letting the clock imply a good check.
+    if (state.failed) return "stale";
     if (!V || V.staleFlag || V.fresh === "stale") return "stale";
     return "live";
   }
@@ -176,7 +179,9 @@
     var label = kind === "live"
       ? (LANG === "ar" ? "بيانات مباشرة" : "live data")
       : kind === "stale"
-        ? (LANG === "ar" ? "بيانات قديمة عند المصدر" : "stale at source")
+        ? (state.failed
+          ? (LANG === "ar" ? "مش قادرين نحدّث دلوقتي" : "cannot refresh right now")
+          : (LANG === "ar" ? "بيانات قديمة عند المصدر" : "stale at source"))
         : (LANG === "ar" ? "نسخة محفوظة" : "saved copy");
     var text = stamp ? label + " · " + stamp : label;
     var badge = document.getElementById("fresh-badge");
@@ -187,7 +192,9 @@
     }
     // The source stamp only moves when the feed itself moves, which can be an
     // hour apart. The check time is what shows the page is still watching.
-    var checked = state.checkedAt ? (LANG === "ar" ? "اتفحصت " : "checked ") + hhmm(state.checkedAt) : "";
+    var checked = state.checkedAt
+      ? (state.failed ? (LANG === "ar" ? "آخر فحص ناجح " : "last good check ") : (LANG === "ar" ? "اتفحصت " : "checked ")) + hhmm(state.checkedAt)
+      : "";
     setText("source", checked ? text + " · " + checked : text);
     document.documentElement.setAttribute("data-freshness", kind);
   }
@@ -539,7 +546,7 @@
       .then(function (d) {
         if (mine !== seq) return;
         if (!hasAssets(d)) throw new Error("feed payload has no assets");
-        state.data = d; state.live = true; state.checkedAt = Date.now();
+        state.data = d; state.live = true; state.failed = false; state.checkedAt = Date.now();
         try { sessionStorage.setItem("sabika-feed", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
         render();
       })
@@ -547,7 +554,7 @@
         if (mine !== seq) return;
         // A failed refresh keeps the live numbers already on screen. Only a page
         // with nothing live at all falls back to the saved copy.
-        if (state.live && state.data) { state.checkedAt = Date.now(); renderFreshness(); return; }
+        if (state.live && state.data) { state.failed = true; renderFreshness(); return; }
         if (SNAP) { state.data = SNAP; state.live = false; render(); }
         else { document.documentElement.setAttribute("data-freshness", "none"); }
       });
