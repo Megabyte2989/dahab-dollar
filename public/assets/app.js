@@ -5,9 +5,10 @@
   "use strict";
   var FEED = "https://getdaleelak.com/api/v1/feed.json";
   var TTL = 5 * 60 * 1000;
+  var REFRESH_MS = 60 * 1000;
   var LANG = localStorage.getItem("sabika-lang") || "ar";
   var SNAP = window.SABIKA_SNAPSHOT || null;
-  var state = { data: null, live: false, asOf: null, fileRows: {} };
+  var state = { data: null, live: false, asOf: null, fileRows: {}, checkedAt: null };
 
   // Feed strings reach the DOM through innerHTML in the tables, so they are
   // escaped here rather than trusted.
@@ -36,7 +37,7 @@
           if (ctrl) ctrl.abort();
           retryOrFail(new Error("timeout"));
         }, timeout);
-        fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        fetch(url, { cache: opts.cache || "no-store", signal: ctrl ? ctrl.signal : undefined })
           .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
           .then(function (d) { if (settled) return; settled = true; clearTimeout(timer); resolve(d); })
           .catch(function (e) { if (settled) return; settled = true; clearTimeout(timer); retryOrFail(e); });
@@ -162,6 +163,13 @@
     return "live";
   }
 
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function hhmm(t) {
+    var d = t ? new Date(t) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
   function renderFreshness() {
     var kind = freshnessState(), when = (V && (V.observedAt || V.asOf)) || "";
     var stamp = when ? String(when).replace("T", " ").slice(0, 16) : "";
@@ -177,7 +185,10 @@
       badge.className = "freshtag " + (kind === "live" ? "is-live" : kind === "stale" ? "is-stale" : "is-saved");
       badge.setAttribute("title", text);
     }
-    setText("source", text);
+    // The source stamp only moves when the feed itself moves, which can be an
+    // hour apart. The check time is what shows the page is still watching.
+    var checked = state.checkedAt ? (LANG === "ar" ? "اتفحصت " : "checked ") + hhmm(state.checkedAt) : "";
+    setText("source", checked ? text + " · " + checked : text);
     document.documentElement.setAttribute("data-freshness", kind);
   }
 
@@ -509,23 +520,50 @@
       .then(done);
   }
 
-  function load() {
-    var cached = null;
-    try { cached = JSON.parse(sessionStorage.getItem("sabika-feed") || "null"); } catch (e) {}
-    if (cached && cached.t && Date.now() - cached.t < TTL && hasAssets(cached.d)) {
-      state.data = cached.d; state.live = true; render(); return;
+  // Every load asks the feed for its current numbers. A cached copy is only
+  // used to paint something instantly while that request is in flight; it never
+  // replaces the request, so a reload can never freeze the page on old numbers.
+  var seq = 0;
+  function load(force) {
+    var mine = ++seq;
+    if (!state.data && !force) {
+      var cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem("sabika-feed") || "null"); } catch (e) {}
+      if (cached && cached.t && Date.now() - cached.t < TTL && hasAssets(cached.d)) {
+        state.data = cached.d; state.live = true; render();
+      }
     }
-    fetchJSON(FEED, { timeout: 8000, tries: 2 })
+    // Revalidating lets the feed answer 304 when nothing moved, so a one minute
+    // tick costs a header round trip, not another copy of the payload.
+    fetchJSON(FEED, { timeout: 8000, tries: 2, cache: "no-cache" })
       .then(function (d) {
+        if (mine !== seq) return;
         if (!hasAssets(d)) throw new Error("feed payload has no assets");
-        state.data = d; state.live = true;
+        state.data = d; state.live = true; state.checkedAt = Date.now();
         try { sessionStorage.setItem("sabika-feed", JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
         render();
       })
       .catch(function () {
+        if (mine !== seq) return;
+        // A failed refresh keeps the live numbers already on screen. Only a page
+        // with nothing live at all falls back to the saved copy.
+        if (state.live && state.data) { state.checkedAt = Date.now(); renderFreshness(); return; }
         if (SNAP) { state.data = SNAP; state.live = false; render(); }
         else { document.documentElement.setAttribute("data-freshness", "none"); }
       });
+  }
+
+  // Keeps the numbers moving while the page is open, and stops the moment it is
+  // not being looked at: a hidden tab makes no requests at all.
+  var ticker = null;
+  function startTicker() {
+    if (ticker) return;
+    ticker = setInterval(function () {
+      if (!document.hidden) load(true);
+    }, REFRESH_MS);
+  }
+  function stopTicker() {
+    if (ticker) { clearInterval(ticker); ticker = null; }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -548,6 +586,15 @@
     });
     extraCalc();
     loadNews();
-    loadDaily(function () { load(); });
+    // The feed must not wait behind the daily file: a slow CSV used to leave the
+    // whole page on placeholders.
+    loadDaily(function () { extraCalc(); });
+    load();
+    startTicker();
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { stopTicker(); }
+      else { load(true); startTicker(); }
+    });
+    window.addEventListener("online", function () { load(true); });
   });
 })();
