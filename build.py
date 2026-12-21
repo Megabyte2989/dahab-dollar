@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build the Sabika site from the approved dashboard design."""
 import datetime
-import json, os, html
+import json, os, html, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
@@ -12,13 +12,33 @@ SITE = {
 }
 CSS = open(os.path.join(ROOT, "assets/base.css")).read()
 CSS += "\n" + open(os.path.join(ROOT, "assets/site.css")).read()
-CHARTS = json.load(open(os.path.join(ROOT, "src/charts.json")))
 SNAP = json.load(open(os.path.join(ROOT, "src/snapshot.json")))
 for a in SNAP["assets"].values():
     a.pop("series", None)
 HIST = json.load(open(os.path.join(ROOT, "src/history.json")))["rows"]
+
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import market_data
+import charts_regen
+
+# month-end history plus the daily days the live feed still carries
+ROWS = market_data.series_rows(HIST)
+CHARTS = charts_regen.build(ROWS, HIST)
+charts_regen.write(CHARTS)
 MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def month_year(date_text, months):
+    return "%s %d" % (months[int(date_text[5:7]) - 1], int(date_text[:4]))
+
+
+def day_month_year(date_text, months):
+    return "%d %s %d" % (int(date_text[8:10]), months[int(date_text[5:7]) - 1], int(date_text[:4]))
+
+
+FIRST_AR, LAST_AR = month_year(ROWS[0]["d"], MONTHS_AR), day_month_year(ROWS[-1]["d"], MONTHS_AR)
+FIRST_EN, LAST_EN = month_year(ROWS[0]["d"], MONTHS_EN), day_month_year(ROWS[-1]["d"], MONTHS_EN)
 
 
 def month_options(selected):
@@ -242,14 +262,14 @@ def pct_change(a, b):
     return (a / b - 1) if b else None
 
 
-first, last = HIST[0], HIST[-1]
+first, last = ROWS[0], ROWS[-1]
 chg = {k: pct_change(last[k], first[k]) for k in ("g21", "oz", "usd")}
 PAGES_HTML = {}
 
 # ---------- 1 overview
 body = band(1, "الدهب والدولار في مصر", "Egypt gold & the dollar",
-            "130 نهاية شهر · من مارس 2016 إلى 7 ديسمبر 2026 · أسعار مباشرة",
-            "130 month-ends · March 2016 to 7 December 2026 · live prices")
+            "من %s إلى %s · نهايات شهور وأيام · أسعار مباشرة" % (FIRST_AR, LAST_AR),
+            "%s to %s · month-ends and recent days · live prices" % (FIRST_EN, LAST_EN))
 body += '<main class="grid"><div class="row5">'
 body += kpi("جرام دهب عيار ٢١", "Gram of 21K gold", "g21", "ج/جم", "أرخص سعر تلاقيه لو اشتريتي النهاردة", "cheapest price to buy today", "gold")
 body += kpi("جرام دهب عيار ٢٤", "Gram of 24K gold", "g24", "ج/جم", "سعر المعدن الخام، من غير مصنعية", "raw metal, no making charge")
@@ -258,7 +278,8 @@ body += kpi("سعر الدهب في العالم بالجنيه", "World gold pr
 body += kpi("سعر الدولار النهاردة", "Dollar rate today", "usd", "ج", "السعر الرسمي من البنك المركزي", "the official central bank rate", "emerald")
 body += '</div>'
 body += chart_block(0, "s8", "الدهب 21 بالجنيه مقابل الدولار", "Gold 21K in EGP against USD/EGP",
-                    "130 نهاية شهر من مارس 2016 إلى ديسمبر 2026", "130 month-end closes, March 2016 to December 2026")
+                    "من %s إلى %s · يومي في آخر ٣٠ يوم" % (FIRST_AR, LAST_AR),
+                    "%s to %s · daily for the last 30 days" % (FIRST_EN, LAST_EN))
 body += card("الدهب في مصر أغلى من العالم بكام؟", "How much dearer is gold in Egypt?",
              "الفرق بين سعرنا وسعر العالم، بالمصري", "our price against the world price, in pounds",
              '<div class="kpi-value gold" style="font-size:34px;margin-top:10px"><span data-live="premium">—</span></div>'
@@ -272,7 +293,7 @@ body += '</main>'
 PAGES_HTML["index"] = body
 
 # ---------- 2 performance
-body = band(2, "الأداء", "Performance", "من مارس 2016 إلى 7 ديسمبر 2026", "March 2016 to 7 December 2026", "performance")
+body = band(2, "الأداء", "Performance", "من %s إلى %s" % (FIRST_AR, LAST_AR), "%s to %s" % (FIRST_EN, LAST_EN), "performance")
 body += '<main class="grid"><div class="row4">'
 body += ('<div class="card tight"><div class="kpi-label" data-ar="الدهب بالجنيه غلا قد إيه؟" data-en="How much gold rose in pounds">الدهب بالجنيه غلا قد إيه؟</div>'
          '<div class="kpi-value gold">%+.0f%%</div><div class="kpi-foot" data-ar="من مارس ٢٠١٦ لحد النهاردة" data-en="from March 2016 to today">من مارس ٢٠١٦ لحد النهاردة</div></div>' % (chg["g21"] * 100))
@@ -290,7 +311,7 @@ body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" 
          '<div class="card-s" data-ar="عيار 21 · يومي لآخر ٣٠ يوم، وقبل كده نهاية شهر" data-en="21K · daily for the last 30 days, month-end before that">عيار 21، من نهايات الشهور المسجلة</div></div></div>'
          '<div class="calc"><div><label data-ar="من تاريخ" data-en="from">من تاريخ</label><input id="r-from" type="date" min="%s" max="%s" value="%s"></div>'
          '<div><label data-ar="إلى تاريخ" data-en="to">إلى تاريخ</label><input id="r-to" type="date" min="%s" max="%s" value="%s"></div>'
-         '<div><label data-ar="لو كنت اشتريتي بـ (جنيه)" data-en="if you had bought with (EGP)">لو كنت اشتريتي بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d'], HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) +
+         '<div><label data-ar="لو كنت اشتريتي بـ (جنيه)" data-en="if you had bought with (EGP)">لو كنت اشتريتي بـ</label><input id="r-amount" type="number" inputmode="decimal" min="0" step="1000" value="50000"></div></div>' % (HIST[0]['d'], ROWS[-1]['d'], HIST[-13]['d'], HIST[0]['d'], ROWS[-1]['d'], ROWS[-1]['d']) +
          '<div class="note plain" id="r-sentence" style="font-size:12.5px;line-height:1.7;margin:2px 0 8px">—</div>'
          '<div class="out"><div><span data-ar="غلا قد إيه" data-en="how much it changed">غلا قد إيه</span><b id="r-pct" dir="ltr">—</b></div>'
          '<div><span data-ar="الفرق في الجرام (جنيه)" data-en="change per gram (EGP)">الفرق في الجرام (جنيه)</span><b id="r-abs" dir="ltr">—</b></div>'
@@ -444,9 +465,9 @@ body = band(8, "الحاسبة", "Calculator", "اشتريت امتى وبعت �
 body += '<main class="grid">'
 body += ('<section class="card s6"><div class="card-h"><div><div class="card-t" data-ar="اشتريتي وبعتي بكام؟" data-en="What did you pay and get?">اشتريتي وبعتي بكام؟</div>'
          '<div class="card-s" data-ar="بنملا السعر من تاريخنا، وتقدري تغيّريه باللي دفعتيـه فعلًا" data-en="we fill the price from our history, and you can replace it with what you actually paid">بنملا السعر من تاريخنا، وتقدري تغيّريه</div></div></div>'
-         '<div class="calc"><div><label data-ar="اشتريتي امتى؟" data-en="when did you buy?">اشتريتي امتى؟</label><input id="sb-buy-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-13]['d']) + ''
+         '<div class="calc"><div><label data-ar="اشتريتي امتى؟" data-en="when did you buy?">اشتريتي امتى؟</label><input id="sb-buy-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], ROWS[-1]['d'], HIST[-13]['d']) + ''
          '<div><label data-ar="دفعتي كام في الجرام؟" data-en="what did you pay per gram?">دفعتي كام في الجرام؟</label><input id="sb-buy-price" type="number" inputmode="decimal" min="0" step="1"></div>'
-         '<div><label data-ar="باعتي امتى؟" data-en="when did you sell?">باعتي امتى؟</label><input id="sb-sell-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], HIST[-1]['d'], HIST[-1]['d']) + ''
+         '<div><label data-ar="باعتي امتى؟" data-en="when did you sell?">باعتي امتى؟</label><input id="sb-sell-date" type="date" min="%s" max="%s" value="%s"></div>' % (HIST[0]['d'], ROWS[-1]['d'], ROWS[-1]['d']) + ''
          '<div><label data-ar="بعتي الجرام بكام؟" data-en="what did you get per gram?">بعتي الجرام بكام؟</label><input id="sb-sell-price" type="number" inputmode="decimal" min="0" step="1"></div>'
          '<div><label data-ar="الوزن كام جرام؟" data-en="how many grams?">الوزن كام جرام؟</label><input id="sb-grams" type="number" inputmode="decimal" min="0" step="0.5" value="10"></div>'
          '<div><label data-ar="العيار" data-en="karat">العيار</label><select id="sb-karat"><option value="24">24</option><option value="21" selected>21</option><option value="18">18</option></select></div>'
@@ -650,7 +671,7 @@ for key, body in PAGES_HTML.items():
     if key in ("performance", "calculator"):
         page = page.replace("<script>window.SABIKA_SNAPSHOT",
                             "<script>window.SABIKA_HISTORY = %s;</script>\n<script>window.SABIKA_SNAPSHOT"
-                            % json.dumps(HIST, ensure_ascii=False))
+                            % json.dumps(ROWS, ensure_ascii=False))
     page = a11y(page)
     path = os.path.join(OUT, "index.html") if key == "index" else os.path.join(OUT, key + ".html")
     open(path, "w").write(page)
